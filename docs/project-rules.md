@@ -14,8 +14,8 @@
 | 項目 | 内容 |
 |---|---|
 | applicationId / namespace | `org.natuportal.natueve`（natuive は誤記） |
-| SDK | minSdk 26 / targetSdk 36 / compileSdk 37 |
-| ビルド | AGP 9.5.3、Gradle 9.6.0 以上、JDK 17 |
+| SDK | minSdk 26 / targetSdk 36 / compileSdk 37.2（API 37 の minor 2。Compose BOM 2026.12.00 が 37.1 以上を要求するため。#8 で決定） |
+| ビルド | AGP 9.5.3、Gradle 9.8.2（AGP の最低 9.6.0 以上で、Kotlin 2.5.0 の対応範囲内）、JDK 17 |
 | 言語・UI | Kotlin、Jetpack Compose、Material 3 |
 | 画面遷移 | androidx.navigation3（Navigation 2 は使わない） |
 | 通信 | Ktor Client + kotlinx.serialization |
