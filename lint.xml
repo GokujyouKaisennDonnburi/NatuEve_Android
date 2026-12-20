@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Exclude generated code under any build/ directory (e.g. OpenAPI generated sources in :data) -->
+    <issue id="all">
+        <ignore regexp="[/\\]build[/\\]" />
+    </issue>
+
+    <!-- Versions are managed intentionally in gradle/libs.versions.toml -->
+    <issue id="AndroidGradlePluginVersion" severity="informational" />
+    <issue id="GradleDependency" severity="informational" />
+    <issue id="NewerVersionAvailable" severity="informational" />
+    <issue id="OldTargetApi" severity="informational" />
+
+    <!-- Treat security, backup, and runtime safety warnings as errors -->
+    <issue id="AllowBackup" severity="error" />
+    <issue id="HardcodedDebugMode" severity="error" />
+    <issue id="NewApi" severity="error" />
+    <issue id="InlinedApi" severity="error" />
+    <issue id="MissingPermission" severity="error" />
+    <issue id="TrustAllX509TrustManager" severity="error" />
+    <issue id="BadHostnameVerifier" severity="error" />
+    <issue id="UnsafeProtectedBroadcastReceiver" severity="error" />
+</lint>
