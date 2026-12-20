@@ -43,6 +43,28 @@
 - Free のモデルは入力が学習に使われることがある。秘密情報を扱う作業は AI に渡さない（人の作業の Issue にする）
 - 選べるモデルと思考レベルの一覧は `orca agent models` で見られる。思考レベルは `--effort`（none / minimal / low / medium / high / xhigh / max）
 
+### 役割ごとの担当
+
+| 役割 | 担当 | 起動の指定 |
+|---|---|---|
+| 難度「高」の Issue の実装 | Claude Opus | `--agent claude --model claude-opus-5-5 --effort medium` |
+| PR のレビュー | Claude Opus | `--agent claude --model claude-opus-5-5 --effort medium` |
+| 実装判断の相談役 | Claude Opus | `--agent claude --model claude-opus-5-5 --effort high` |
+
+#### PR のレビュー
+
+1. 担当 AI が PR を出して報告したら、計画担当がレビュー担当を起動する（PR の worktree で。コードは変更させない）
+2. レビュー担当は、Issue の完了条件・親 Issue の禁止事項・CI の結果と照らして PR を読み、指摘を計画担当に報告する
+3. 指摘があれば、計画担当が実装の担当 AI に修正を依頼する
+4. レビュー担当が OK を出したら、計画担当が最終確認し、[contributing.md](./contributing.md) の手順でマージする
+
+#### 実装判断の相談
+
+1. 担当 AI は、迷ったら Orca で計画担当に質問する（担当 AI どうしで直接やり取りはしない）
+2. 計画担当は、仕様で決まっていることなら自分で答える
+3. 仕様で決まっておらず、技術的な判断が難しいときは、相談役を起動する。相談役は判断と理由を返すだけで、コードは変更しない
+4. 計画担当が相談役の答えを担当 AI に伝える。方針に関わる判断は人に確認し、決まったことは Issue に追記する
+
 ### トークン切れなどで交代するとき
 
 1. 計画担当が、今の担当の進み具合を読み取る（`orca orchestration worker-read`）
