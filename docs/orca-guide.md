@@ -34,10 +34,14 @@
 
 | 順 | 担当 | 起動の指定 |
 |---|---|---|
-| 普段 | Antigravity（Chat） | `--agent antigravity`（モデルは既定の `gemini-helium`） |
+| 普段 | Antigravity（Chat） | `--agent antigravity --model gemini-helium --effort medium` |
 | 交代 1 | opencode の DeepSeek Free | `--agent opencode --model opencode/deepseek-v4.1-flash-free --effort max`（重いときは `high`） |
 | 交代 2 | Claude Sonnet | `--agent claude --model claude-sonnet-5-5 --effort medium` |
 
+- Antigravity の思考レベルは普段 `medium`。指定しないと既定の `high` になるので、必ず指定する
+  - やることが具体的に決まった小さな修正（レビュー指摘の反映など）は `low`
+  - つまずきやすい作業（ツールの組み合わせの相性が怪しいものなど）は `high`
+  - medium で質問の質が落ちたり、やり直しが増えたりしたら、計画担当が high に戻す
 - Free のモデルは時期によって入れ替わる。計画担当は起動の直前に `orca agent models` で確かめ、DeepSeek の Free が無ければ人に確認する
 - opencode でモデルを指定するときは、先に worktree を作ってから起動する（`--worktree new-child` と `--model` は一緒に使えない）
 - Free のモデルは入力が学習に使われることがある。秘密情報を扱う作業は AI に渡さない（人の作業の Issue にする）
