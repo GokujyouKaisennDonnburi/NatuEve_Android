@@ -1,5 +1,7 @@
 # 開発の進め方
 
+前提条件と守るべきルールは [project-rules.md](./project-rules.md) を参照。
+
 ## ビルドの種類（flavor × build type）
 
 アプリは「接続先（flavor）」と「ビルドの種類（build type）」の組み合わせで 4 通りに作り分ける。
