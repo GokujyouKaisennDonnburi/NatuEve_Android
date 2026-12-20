@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration (contains SDK path and API keys)
+local.properties
+
+# Android Studio / IntelliJ IDEA personal settings
+.idea/
+*.iml
+.kotlin/
+
+# Keystores and signing
+*.jks
+*.keystore
+
+# Captures and logs
+captures/
+.externalNativeBuild/
+.cxx/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+# Copy this file to local.properties and fill in the values.
+# Do NOT commit local.properties to Git.
+
+# Android SDK location (optional if ANDROID_HOME is set)
+# sdk.dir=/path/to/Android/sdk
+
+# Supabase publishable keys (anon / publishable key only; NEVER put service_role key here)
+supabase.stg.publishableKey=
+supabase.prod.publishableKey=
