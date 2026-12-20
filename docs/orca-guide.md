@@ -82,9 +82,10 @@
 PR をマージしたら、計画担当がその Issue の worktree をすぐ削除する。
 
 ```
-orca worktree rm --worktree issue:<番号> --delete-branch
+orca worktree rm --worktree path:C:/Users/tamago/orca/workspaces/NatuEve_Android/issue-<番号> --delete-branch
 ```
 
+- `issue:<番号>` の指定は Issue と紐づけていない worktree では見つからないので、`path:` で指定する
 - 手元のブランチも一緒に消える。ただし Orca が「マージ済み」と確かめられた場合だけ（リモートのブランチはマージ時に消える）
 - 未コミットの変更があると止まる。その場合は中身を確かめてから判断する（`--force` は内容を捨てるので、人に確認してから使う）
 - worktree の中の AI の Chat も一緒に止まる。続けて使う予定があるときは消さない
