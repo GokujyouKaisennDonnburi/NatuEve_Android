@@ -51,11 +51,8 @@ Orca の具体的な使い方は [orca-guide.md](./orca-guide.md)、コミット
 
 ### 担当 AI の選び方
 
-| 状況 | 担当 |
-|---|---|
-| 普段の実装 | Antigravity（Chat） |
-| ビルドやコマンドを何度も回す作業 | opencode（CLI） |
-| 判断が難しい作業、トークンに余裕があるとき | Claude Code |
+普段は Antigravity、トークンが少なくなったら opencode の DeepSeek Free、次に Claude Sonnet に交代する。
+モデルと思考レベルの指定は [orca-guide.md](./orca-guide.md#担当-ai-の選び方) を参照。
 
 ### Issue のタイトル
 

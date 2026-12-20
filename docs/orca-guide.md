@@ -30,11 +30,18 @@
 
 ## 担当 AI の選び方
 
-| 状況 | 担当 |
-|---|---|
-| 普段の実装 | Antigravity（Chat） |
-| ビルドやコマンドを何度も回す作業 | opencode（CLI） |
-| 判断が難しい作業、トークンに余裕があるとき | Claude Code |
+普段は Antigravity が実装する。Antigravity のトークンが少なくなったら、上から順に交代先を選ぶ。
+
+| 順 | 担当 | 起動の指定 |
+|---|---|---|
+| 普段 | Antigravity（Chat） | `--agent antigravity`（モデルは既定の `gemini-helium`） |
+| 交代 1 | opencode の DeepSeek Free | `--agent opencode --model opencode/deepseek-v4.1-flash-free --effort max`（重いときは `high`） |
+| 交代 2 | Claude Sonnet | `--agent claude --model claude-sonnet-5-5 --effort medium` |
+
+- Free のモデルは時期によって入れ替わる。計画担当は起動の直前に `orca agent models` で確かめ、DeepSeek の Free が無ければ人に確認する
+- opencode でモデルを指定するときは、先に worktree を作ってから起動する（`--worktree new-child` と `--model` は一緒に使えない）
+- Free のモデルは入力が学習に使われることがある。秘密情報を扱う作業は AI に渡さない（人の作業の Issue にする）
+- 選べるモデルと思考レベルの一覧は `orca agent models` で見られる。思考レベルは `--effort`（none / minimal / low / medium / high / xhigh / max）
 
 ### トークン切れなどで交代するとき
 
