@@ -11,11 +11,12 @@ kotlinxCoroutinesBom = "1.11.0"
 kotlinxDatetime = "0.9.0"
 koinBom = "4.2.2"
 supabaseBom = "3.9.0"
+openapiGenerator = "7.28.0"
+junitBom = "6.1.3"
 ktlint = "2.0.0"
 ktlintGradle = "15.0.1"
 composeRulesKtlint = "0.7.0"
 detekt = "1.23.8"
-junitBom = "6.1.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -59,5 +60,6 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }
+openapi-generator = { id = "org.openapi.generator", version.ref = "openapiGenerator" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
