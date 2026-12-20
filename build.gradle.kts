@@ -17,6 +17,7 @@ val ktlintVersion = libs.versions.ktlint.get()
 val composeRulesKtlint = libs.compose.rules.ktlint
 
 allprojects {
+    val buildDirectory = layout.buildDirectory.get().asFile.toPath().toAbsolutePath().normalize()
     plugins.withId("org.jlleitschuh.gradle.ktlint") {
         extensions.configure<KtlintExtension> {
             version.set(ktlintVersion)
@@ -24,7 +25,7 @@ allprojects {
             ignoreFailures.set(false)
             filter {
                 exclude { element ->
-                    element.file.invariantSeparatorsPath.contains("/build/")
+                    element.file.toPath().toAbsolutePath().normalize().startsWith(buildDirectory)
                 }
             }
         }
