@@ -22,3 +22,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "NatuEve"
 include(":app")
+include(":domain")
+include(":data")
