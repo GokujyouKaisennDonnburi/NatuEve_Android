@@ -1,11 +1,12 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.StringReader
 import java.util.Properties
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ktlint)
 }
 
 val localPropertiesText = providers
@@ -20,13 +21,12 @@ val localProperties = Properties().apply {
 
 fun localProperty(key: String): String = localProperties.getProperty(key).orEmpty().trim()
 
-fun String.asBuildConfigString(): String =
-    "\"" +
-        replace("\\", "\\\\")
-            .replace("\"", "\\\"")
-            .replace("\n", "\\n")
-            .replace("\r", "\\r") +
-        "\""
+fun String.asBuildConfigString(): String = "\"" +
+    replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r") +
+    "\""
 
 val stgSupabasePublishableKey = localProperty("supabase.stg.publishableKey")
 val prodSupabasePublishableKey = localProperty("supabase.prod.publishableKey")
@@ -91,6 +91,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    lint {
+        abortOnError = true
+        lintConfig = rootProject.file("lint.xml")
     }
 }
 

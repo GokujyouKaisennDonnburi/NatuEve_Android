@@ -1,11 +1,11 @@
 package org.natuportal.natueve.data.api.model
 
-import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
 /**
  * swagger から生成した型が kotlinx.serialization で JSON と相互に変換できることを確かめる。
