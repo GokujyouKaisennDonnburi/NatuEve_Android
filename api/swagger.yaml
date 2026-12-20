@@ -1,0 +1,2820 @@
+basePath: /
+definitions:
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceConflictErrorBody:
+    properties:
+      code:
+        description: |-
+          Code は競合の原因を表す機械可読なエラーコード。
+          before_deadline = 申込期限前 / event_ended = イベント終了済み / event_cancelled = イベント取消済み。
+        enum:
+        - before_deadline
+        - event_ended
+        - event_cancelled
+        example: before_deadline
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: 申込期限前に欠席連絡はできません。参加キャンセル API を利用してください
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceConflictErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceConflictErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceEventRequest:
+    description: 申込期限経過後の参加キャンセルに必要な情報。認証必須。 reason は任意（指定する場合は4値のいずれか）。detail は任意（trim
+      後200文字以内）。
+    properties:
+      detail:
+        description: Detail は欠席理由の詳細（任意・200文字以内）。
+        example: 熱が出たため
+        type: string
+      reason:
+        allOf:
+        - $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceReason'
+        description: |-
+          Reason は欠席理由（任意）。illness=体調不良 / family=家庭の都合 /
+          weather_transport=天候・交通 / other=その他。
+          フィールド省略・null・空文字はいずれも未指定として扱う。
+        example: illness
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceEventResponse:
+    description: 欠席連絡の結果。追記された参加状態ログ（action=absence）1件分の内容を返す。 reason・detail は未指定で欠席連絡した場合
+      null。 主催者宛ての欠席連絡メールは outbox に予約され、非同期で送信される（レスポンスには含まれない）。
+    properties:
+      action:
+        description: Action は参加状態ログのアクション。常に "absence"。
+        example: absence
+        type: string
+      createdAt:
+        description: CreatedAt は参加状態ログ（absence）の記録日時。
+        example: "2026-09-02T12:00:00Z"
+        type: string
+      detail:
+        description: Detail は記録された欠席理由の詳細。未指定時は null。
+        example: 熱が出たため
+        type: string
+        x-nullable: true
+      eventId:
+        description: EventID は欠席連絡したイベントのUUID。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      profileId:
+        description: ProfileID は欠席連絡したユーザーのUUID。absence は認証必須のため常に値が入る。
+        example: b2c3d4e5-f6a7-8901-bcde-f23456789012
+        type: string
+      reason:
+        description: Reason は記録された欠席理由。未指定時は null。
+        example: illness
+        type: string
+        x-nullable: true
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceReason:
+    enum:
+    - illness
+    - family
+    - weather_transport
+    - other
+    type: string
+    x-enum-varnames:
+    - AbsenceReasonIllness
+    - AbsenceReasonFamily
+    - AbsenceReasonWeatherTransport
+    - AbsenceReasonOther
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CancelEventRequest:
+    description: イベント取りやめ確定時に参加者へ送る通知の件名・本文。同一トランザクションで outbox に予約され、バックグラウンドワーカーが参加者へ個別送信する。
+      件名・本文はいずれも任意で、省略（空文字）時はサーバーが既定文面を補って予約する。
+    properties:
+      body:
+        description: |-
+          Body は参加者へ送る通知メールの本文（任意・10,000文字以内）。
+          省略（空文字）時はサーバーが既定文面を補う。
+        example: 台風接近に伴い、安全のため本イベントは中止とさせていただきます。
+        maxLength: 10000
+        type: string
+      subject:
+        description: |-
+          Subject は参加者へ送る通知メールの件名（任意・255文字以内）。
+          省略（空文字）時はサーバーが既定文面を補う。
+        example: 【重要】イベント開催中止のお知らせ
+        maxLength: 255
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CancelEventResponse:
+    properties:
+      cancelledAt:
+        description: CancelledAt はキャンセル日時(RFC3339)。
+        example: "2026-06-25T10:00:00Z"
+        type: string
+      id:
+        description: ID はキャンセルしたイベントの UUID。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinConflictErrorBody:
+    properties:
+      code:
+        description: |-
+          Code は競合の原因を表す機械可読なエラーコード。
+          capacity_full = 定員到達 / event_ended = イベント終了後 / event_cancelled = イベント取消済み。
+        enum:
+        - capacity_full
+        - event_ended
+        - event_cancelled
+        example: capacity_full
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: 定員に達しています
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinConflictErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinConflictErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinRequest:
+    properties:
+      token:
+        description: Token は確認メールのリンクに含まれる確認トークン。
+        example: V1StGXR8_Z5jdHi6B-myT
+        maxLength: 255
+        type: string
+    required:
+    - token
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinResponse:
+    properties:
+      confirmedAt:
+        description: ConfirmedAt は申込を確定した日時。
+        example: "2026-11-12T12:00:00Z"
+        type: string
+      eventId:
+        description: EventID は確定した申込のイベントUUID。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      participants:
+        description: |-
+          Participants は申込時に保存したカテゴリ別人数（カテゴリ名の昇順）。
+          API 経由の申込では必ず1件以上入る。DB は内訳0件を禁じていないため、
+          直接 INSERT された行では空配列になりうる（ADR-0026）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipantResponse'
+        type: array
+      partySize:
+        description: |-
+          PartySize は申込時に保存した参加人数。
+          API 経由の申込では participants の headCount 合計と一致する。
+        example: 3
+        type: integer
+    required:
+    - confirmedAt
+    - eventId
+    - participants
+    - partySize
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConflictErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: conflict
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: 既に参加しています
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConflictErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConflictErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ContactCategory:
+    enum:
+    - request
+    - bug
+    - other
+    type: string
+    x-enum-varnames:
+    - ContactCategoryRequest
+    - ContactCategoryBug
+    - ContactCategoryOther
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ContactRequest:
+    description: categoryは必須。messageは任意で、前後の空白を除いて2000文字以内。
+    properties:
+      category:
+        allOf:
+        - $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ContactCategory'
+        enum:
+        - request
+        - bug
+        - other
+        example: request
+      message:
+        example: 検索機能を追加してほしいです
+        type: string
+    required:
+    - category
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ContactResponse:
+    properties:
+      category:
+        allOf:
+        - $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ContactCategory'
+        enum:
+        - request
+        - bug
+        - other
+        example: request
+      message:
+        example: 検索機能を追加してほしいです
+        type: string
+      receivedAt:
+        example: "2026-11-18T03:00:00Z"
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateEventRequest:
+    description: イベント投稿に必要な情報。
+    properties:
+      applicationDeadline:
+        description: ApplicationDeadline は申込期限(RFC3339)（任意）。省略時は期限なし。終了日時以前であること。
+        example: "2026-06-25T23:59:59Z"
+        type: string
+      capacity:
+        description: Capacity は定員（任意・0=未設定・正数=定員）。
+        example: 30
+        minimum: 0
+        type: integer
+      costs:
+        description: Costs は費用内訳（1件以上必須）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCostInput'
+        minItems: 1
+        type: array
+      description:
+        description: Description はイベント説明（必須・10,000文字以内）。
+        example: 春の桜を観察するイベントです。
+        maxLength: 10000
+        type: string
+      endDate:
+        description: EndDate はイベント終了日時(RFC3339)（任意）。省略時は EventDate と同値を補完する。
+        example: "2026-07-01T17:00:00Z"
+        type: string
+      eventDate:
+        description: EventDate はイベント開催日時(RFC3339)（必須）。
+        example: "2026-07-01T10:00:00Z"
+        type: string
+      externalUrl:
+        description: ExternalURL は関連URLs（任意・255文字以内・http/https）。
+        example: https://example.com/event
+        maxLength: 255
+        type: string
+      imageFilenames:
+        description: |-
+          ImageFilenames は画像の元ファイル名一覧（任意）。指定時は ImageObjectKeys と同数・同順。
+          ダウンロード時のファイル名（Content-Disposition）と UI 表示に使う。
+        items:
+          type: string
+        type: array
+      imageObjectKeys:
+        description: ImageObjectKeys は画像オブジェクトキーの一覧（任意）。
+        items:
+          type: string
+        type: array
+      items:
+        description: Items は持ち物リスト（任意）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventItemInput'
+        type: array
+      location:
+        description: Location は開催場所（必須・255文字以内）。
+        example: 東京都新宿御苑
+        maxLength: 255
+        type: string
+      pdfFilenames:
+        description: PdfFilenames はPDFの元ファイル名一覧（任意）。指定時は PdfObjectKeys と同数・同順。
+        items:
+          type: string
+        type: array
+      pdfObjectKeys:
+        description: PdfObjectKeys はPDFオブジェクトキーの一覧（任意・各要素255文字以内）。
+        items:
+          type: string
+        type: array
+      tagIds:
+        description: TagIDs は紐づけるタグの UUID 一覧（任意）。
+        example:
+        - a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        items:
+          type: string
+        type: array
+      title:
+        description: Title はイベントタイトル（必須・255文字以内）。
+        example: サクラ観察会
+        maxLength: 255
+        type: string
+    required:
+    - costs
+    - description
+    - eventDate
+    - location
+    - title
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateEventResponse:
+    properties:
+      createdAt:
+        description: CreatedAt はレコード作成日時(RFC3339)。
+        example: "2026-06-23T12:00:00Z"
+        type: string
+      id:
+        description: ID は生成されたイベントの UUID。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateParticipationLogRequest:
+    description: イベント参加状態ログ追加に必要な情報。認証必須。
+    properties:
+      action:
+        description: Action は参加状態（必須・join または leave）。
+        enum:
+        - join
+        - leave
+        example: join
+        type: string
+    required:
+    - action
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreatePushSubscriptionRequest:
+    description: endpoint は https の URL で、ホスト名が Push Service の許可リストに一致するものだけを受け付ける。
+      expirationTime は UNIX 時間のミリ秒。ブラウザが null を返した場合は null か省略。
+    properties:
+      endpoint:
+        example: https://fcm.googleapis.com/fcm/send/dXJ0aGVyZQ:APA91bE
+        type: string
+      expirationTime:
+        example: 1767225600000
+        type: number
+      keys:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PushSubscriptionKeys'
+    required:
+    - endpoint
+    - keys
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateReportRequest:
+    description: レポート投稿に必要な情報。
+    properties:
+      content:
+        description: Content はレポート内容（必須・10,000文字以内）。
+        example: 多摩川アメリカザリガニ殲滅作戦の結果、参加者：5人、アメリカザリガニ防除数：138匹でした。
+        maxLength: 10000
+        type: string
+      eventId:
+        description: EventID はレポート対象のイベントID（必須・255文字以内）。
+        example: event_1234567890
+        maxLength: 255
+        type: string
+      externalUrls:
+        description: ExternalUrls は外部レポートの参照URL一覧（任意・各要素2048文字以内・http/https のみ）。
+        items:
+          type: string
+        type: array
+      imageFilenames:
+        description: ImageFilenames は画像の元ファイル名一覧（任意）。指定時は ImageObjectKeys と同数・同順。
+        items:
+          type: string
+        type: array
+      imageObjectKeys:
+        description: ImageObjectKeys は画像オブジェクトキーの一覧（任意）。
+        items:
+          type: string
+        type: array
+      pdfFilenames:
+        description: PdfFilenames はPDFの元ファイル名一覧（任意）。指定時は PdfObjectKeys と同数・同順。
+        items:
+          type: string
+        type: array
+      pdfObjectKeys:
+        description: PdfObjectKeys はPDFオブジェクトキーの一覧（任意・各要素255文字以内）。
+        items:
+          type: string
+        type: array
+    required:
+    - content
+    - eventId
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateReportResponse:
+    properties:
+      createdAt:
+        description: CreatedAt はレコード作成日時(RFC3339)。DB の TIMESTAMPTZ を UTC で保持する。
+        example: "2026-06-26T03:08:24Z"
+        type: string
+      reportId:
+        description: ReportID は作成されたレポートのID。
+        example: report_1234567890
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateTagRequest:
+    properties:
+      name:
+        description: Name はタグ名。
+        example: 外来生物
+        maxLength: 30
+        type: string
+    required:
+    - name
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.DeletePushSubscriptionRequest:
+    properties:
+      endpoint:
+        example: https://fcm.googleapis.com/fcm/send/dXJ0aGVyZQ:APA91bE
+        type: string
+    required:
+    - endpoint
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: internal_error
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: サーバー内部でエラーが発生しました
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCancelledErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。常に event_cancelled。
+        enum:
+        - event_cancelled
+        example: event_cancelled
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: このイベントは削除されました
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCancelledErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCancelledErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCostInput:
+    properties:
+      category:
+        description: 'Category は費用カテゴリ（例: "参加費"）。'
+        maxLength: 255
+        type: string
+      cost:
+        description: Cost は費用（円）。0 以上の整数。
+        minimum: 0
+        type: integer
+    required:
+    - category
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCostResponse:
+    properties:
+      category:
+        type: string
+      cost:
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventItemInput:
+    properties:
+      isRequired:
+        description: IsRequired は必須かどうか。
+        type: boolean
+      item:
+        description: 'Item は持ち物名（例: "双眼鏡"）。'
+        maxLength: 255
+        type: string
+    required:
+    - item
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventItemResponse:
+    properties:
+      isRequired:
+        type: boolean
+      item:
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventListResponse:
+    properties:
+      events:
+        description: Events はイベントサマリーの一覧。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventSummary'
+        type: array
+      limit:
+        description: Limit は正規化後の実際に使われた取得件数。
+        example: 20
+        type: integer
+      offset:
+        description: Offset は正規化後の実際に使われた取得開始位置。
+        example: 0
+        type: integer
+      totalCount:
+        description: |-
+          TotalCount は現在の絞り込み条件（q / tagId / status / location / hasReport）に一致する総件数。
+          条件を指定しない場合は全件数になる。クライアントが最終ページ offset を算出するために使う。
+        example: 153
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventMemberListResponse:
+    properties:
+      members:
+        description: Members は参加者の一覧。0件の場合は空配列（null ではない）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventMemberResponse'
+        type: array
+      totalCount:
+        description: TotalCount は参加者総数（client の表示用）。
+        example: 5
+        type: integer
+      totalMembers:
+        description: TotalMembers は全参加者の partySize 合計（実際の総参加人数）。
+        example: 8
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventMemberResponse:
+    description: 参加者1人分の情報。匿名参加かどうかは profile が null かどうかで判定できる。 profile は参加者のプロフィールサマリー。匿名参加の場合
+      null。 username は申込時に入力された名前で、profile.displayName（アカウントの表示名）とは別物。
+    properties:
+      createdAt:
+        description: CreatedAt は参加申込日時(RFC3339)。
+        example: "2026-07-01T12:00:00Z"
+        type: string
+      mailAddress:
+        description: MailAddress は参加者のメールアドレス。
+        example: yamada@example.com
+        type: string
+      participants:
+        description: |-
+          Participants はカテゴリ別人数の内訳。イベントの費用カテゴリの登録順で返す。
+          内訳を持たない参加者では空配列（null ではない）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipantResponse'
+        type: array
+      partySize:
+        description: PartySize は代表者を含む参加人数。participants の合計と一致する。
+        example: 3
+        type: integer
+      profile:
+        allOf:
+        - $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileSummary'
+        description: |-
+          Profile は参加者のプロフィールサマリー（表示名・アイコン URL）。匿名参加の場合は null。
+          Username は申込時に入力された名前で、Profile.DisplayName（アカウントの表示名）とは別物。
+        x-nullable: true
+      username:
+        description: |-
+          Username は申込時にフォームへ入力された名前。参加者が名乗った名前のスナップショットで、
+          保存後は変更されない。アカウントの表示名（Profile.DisplayName）とは別物で、
+          ログイン参加でも一致するとは限らない。匿名参加でも必ず値が入る。
+        example: 山田太郎
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventResponse:
+    properties:
+      applicationDeadline:
+        description: ApplicationDeadline は申込期限(RFC3339)。nil の場合は期限なし（ADR-0029）。
+        type: string
+      cancelledAt:
+        description: |-
+          CancelledAt はイベントが取りやめになった日時(RFC3339)。nil の場合は開催予定。
+          詳細 API は取りやめ済みのイベントに 410 を返すため、現在は常に省略される（ADR-0055）。
+        type: string
+      capacity:
+        type: integer
+      costs:
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCostResponse'
+        type: array
+      createdAt:
+        type: string
+      description:
+        type: string
+      endDate:
+        type: string
+      eventDate:
+        type: string
+      externalUrl:
+        type: string
+      id:
+        type: string
+      imageFilenames:
+        description: ImageFilenames は ImageObjectKeys に対応する元ファイル名（未設定は空文字）。
+        items:
+          type: string
+        type: array
+      imageObjectKeys:
+        items:
+          type: string
+        type: array
+      imageUrls:
+        description: |-
+          ImageUrls は ImageObjectKeys に対応する表示用の完全URL。
+          公開ベースURL（R2_PUBLIC_BASE_URL）未設定時は空配列。
+        items:
+          type: string
+        type: array
+      items:
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventItemResponse'
+        type: array
+      location:
+        type: string
+      participantCount:
+        description: |-
+          ParticipantCount は現在申込中の参加人数の合計（各申込の partySize の合計）。
+          定員未設定（capacity=0）でも値を返す。定員がある場合の残り人数は
+          capacity - participantCount で算出する（ADR-0024）。
+        example: 20
+        type: integer
+      pdfFilenames:
+        description: PdfFilenames は PdfObjectKeys に対応する元ファイル名（未設定は空文字）。
+        items:
+          type: string
+        type: array
+      pdfObjectKeys:
+        items:
+          type: string
+        type: array
+      pdfUrls:
+        description: |-
+          PdfUrls は PdfObjectKeys に対応する表示用の完全URL。
+          公開ベースURL（R2_PUBLIC_BASE_URL）未設定時は空配列。
+        items:
+          type: string
+        type: array
+      profile:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileSummary'
+      tags:
+        description: Tags は紐づくタグの一覧（name 昇順）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.TagResponse'
+        type: array
+      title:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventSummary:
+    properties:
+      applicationDeadline:
+        description: ApplicationDeadline は申込期限(RFC3339)。nil の場合は期限なし（ADR-0029）。
+        example: "2026-06-25T23:59:59Z"
+        type: string
+      cancelledAt:
+        description: |-
+          CancelledAt はイベントが取りやめになった日時(RFC3339)。nil の場合は開催予定。
+          一覧系 API は取りやめ済みのイベントを返さないため、現在は常に省略される（ADR-0054）。
+        example: "2026-06-25T10:00:00Z"
+        type: string
+      createdAt:
+        description: CreatedAt はレコード作成日時(RFC3339)。
+        example: "2026-06-22T12:00:00Z"
+        type: string
+      endDate:
+        description: EndDate はイベント終了日時(RFC3339)（任意）。省略時は EventDate と同値を補完する。
+        example: "2026-07-01T17:00:00Z"
+        type: string
+      eventDate:
+        description: EventDate はイベント開催日時(RFC3339)。
+        example: "2026-07-01T10:00:00Z"
+        type: string
+      hasReport:
+        description: HasReport はレポートが投稿されているかどうか。false のときも省略しない（ADR-0057）。
+        example: true
+        type: boolean
+      id:
+        description: ID はイベントの一意識別子(UUID)。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      location:
+        description: Location は開催場所（文字列）。
+        example: 東京都新宿御苑
+        type: string
+      profile:
+        allOf:
+        - $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileSummary'
+        description: ProfileSummary は投稿者プロフィールのサマリー情報。
+      profileId:
+        description: ProfileID は投稿者のプロフィール ID(UUID)。
+        example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        type: string
+      tags:
+        description: Tags は紐づくタグの一覧（name 昇順）。タグが無い場合は省略される。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.TagResponse'
+        type: array
+      thumbnailUrl:
+        description: |-
+          ThumbnailURL はイベントの1枚目（投稿時の imageObjectKeys の先頭）の画像の表示用の完全URL。
+          画像が無い場合・公開ベースURL（R2_PUBLIC_BASE_URL）未設定時は null（ADR-0056）。
+        example: https://assets.natuportal.org/events/a1b2c3d4/photo.jpg
+        type: string
+        x-nullable: true
+      title:
+        description: Title はイベントタイトル。
+        example: サクラ観察会
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ForbiddenErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: forbidden
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: このイベントにレポートを投稿する権限がありません
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ForbiddenErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ForbiddenErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.GoneErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: gone
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: このエンドポイントは現在無効です。イベント参加/キャンセルは別APIを利用してください
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.GoneErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.GoneErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.HealthResponse:
+    properties:
+      status:
+        description: Status はサーバの稼働状態。正常時は "ok"。
+        example: ok
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: internal_error
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: サーバー内部でエラーが発生しました
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.JoinConflictErrorBody:
+    properties:
+      code:
+        description: |-
+          Code は競合の原因を表す機械可読なエラーコード。
+          already_joined = ログイン中で同一プロフィールまたは同一メールアドレスの申込が既にある / capacity_full = 定員到達 /
+          deadline_passed = 申込期限経過後 / event_ended = イベント終了後 / event_cancelled = イベント取消済み。
+          申込済みメールアドレスでの再申込は、既存申込の有無を返さないため already_joined にしない（ADR-0049）。
+        enum:
+        - already_joined
+        - capacity_full
+        - deadline_passed
+        - event_ended
+        - event_cancelled
+        example: already_joined
+        type: string
+      message:
+        description: |-
+          Message は人間向けのエラーメッセージ。
+          already_joined なら「既に参加しています」、capacity_full なら「定員に達しています」、
+          deadline_passed なら「申込期限を過ぎているため申し込めません」、
+          event_ended なら「イベントは終了しているため申し込めません」、
+          event_cancelled なら「このイベントはキャンセルされているため参加できません」。
+        example: 既に参加しています
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.JoinConflictErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.JoinConflictErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.JoinEventRequest:
+    description: イベント参加申込に必要な情報。認証は任意。 参加人数はカテゴリ別の内訳（participants）で送る。合計はサーバーが算出する。
+      合計が10人を超える場合は400（party_size_exceeded）を返す。
+    properties:
+      mailAddress:
+        description: MailAddress は参加するユーザーのメールアドレス（必須）。
+        example: yamada@example.com
+        maxLength: 255
+        type: string
+      participants:
+        description: |-
+          Participants はカテゴリ別の参加人数（必須・1件以上）。
+          同一カテゴリを複数の要素に分けて送ることはできない。
+          合計が10人を超えると 400（party_size_exceeded）を返す。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipantInput'
+        minItems: 1
+        type: array
+      username:
+        description: Username は参加するユーザーの表示名（必須・255文字以内）。
+        example: 山田太郎
+        maxLength: 255
+        type: string
+    required:
+    - mailAddress
+    - participants
+    - username
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.JoinEventResponse:
+    properties:
+      createdAt:
+        description: CreatedAt は参加申込日時。
+        example: "2023-01-01T12:00:00Z"
+        type: string
+      eventId:
+        description: EventID は参加したイベントのUUID。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      mailAddress:
+        description: MailAddress は参加するユーザーのメールアドレス。
+        example: yamada@example.com
+        type: string
+      participants:
+        description: Participants は登録されたカテゴリ別人数。イベントの費用カテゴリの登録順で返す。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipantResponse'
+        type: array
+      partySize:
+        description: PartySize は participants の合計人数（サーバーが算出した値）。
+        example: 3
+        type: integer
+      profileId:
+        description: ProfileID は参加するユーザーのUUID。ログイン時のみ記録され、匿名参加時は null。
+        example: b2c3d4e5-f6a7-8901-bcde-f23456789012
+        type: string
+      username:
+        description: Username は参加するユーザーの表示名。
+        example: 山田太郎
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.LeaveConflictErrorBody:
+    properties:
+      code:
+        description: Code は競合の原因を表す機械可読なエラーコード。deadline_passed = 申込期限経過後。
+        enum:
+        - deadline_passed
+        example: deadline_passed
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: 申込期限経過後の参加キャンセルは欠席連絡 API を利用してください
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.LeaveConflictErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.LeaveConflictErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.LeaveEventResponse:
+    description: 参加キャンセルの結果。追記された参加状態ログ（action=leave）1件分の内容を返す。
+    properties:
+      action:
+        description: Action は参加状態ログのアクション。常に "leave"。
+        example: leave
+        type: string
+      createdAt:
+        description: CreatedAt は参加状態ログ（leave）の記録日時。
+        example: "2026-07-01T12:00:00Z"
+        type: string
+      eventId:
+        description: EventID はキャンセルしたイベントのUUID。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      profileId:
+        description: ProfileID はキャンセルしたユーザーのUUID。leave は認証必須のため常に値が入る。
+        example: b2c3d4e5-f6a7-8901-bcde-f23456789012
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.MyEventApplicationResponse:
+    properties:
+      createdAt:
+        description: CreatedAt は参加申込日時。
+        example: "2026-08-01T12:34:56Z"
+        type: string
+      eventId:
+        description: EventID は申込先イベントのUUID。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      mailAddress:
+        description: MailAddress は申込時に入力されたメールアドレス。
+        example: yamada@example.com
+        type: string
+      participants:
+        description: |-
+          Participants はカテゴリ別人数の内訳（カテゴリ名の昇順）。
+          API 経由の申込では必ず1件以上入る。DB は内訳0件を禁じていないため、
+          直接 INSERT された行では空配列になりうる（ADR-0026）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipantResponse'
+        type: array
+      partySize:
+        description: PartySize は代表者を含む参加人数。participants の合計と一致する。
+        example: 3
+        type: integer
+      username:
+        description: Username は申込時にフォームへ入力された名前。
+        example: 山田太郎
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.MyEventCounts:
+    properties:
+      applied:
+        description: Applied は申し込み中のイベントの件数。
+        example: 2
+        type: integer
+      attended:
+        description: Attended は参加済みのイベントの件数。
+        example: 3
+        type: integer
+      hosted:
+        description: Hosted は主催したイベントの件数。
+        example: 4
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.MyEventListResponse:
+    description: 指定種別のイベント一覧と、3種別すべての件数。
+    properties:
+      counts:
+        allOf:
+        - $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.MyEventCounts'
+        description: Counts は3種別すべての件数。タブのバッジ表示に使う（1回のリクエストで揃う）。
+      events:
+        description: Events はイベントサマリーの一覧（種別は counts ではなくリクエストの type に対応する）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventSummary'
+        type: array
+      limit:
+        description: Limit は正規化後の実際に使われた取得件数。
+        example: 20
+        type: integer
+      offset:
+        description: Offset は正規化後の実際に使われた取得開始位置。
+        example: 0
+        type: integer
+      totalCount:
+        description: TotalCount はリクエストした種別の総件数（counts の該当値と一致する）。
+        example: 2
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: not_found
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: リソースが見つかりません
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotificationRateLimitedErrorBody:
+    properties:
+      code:
+        description: |-
+          Code は機械可読なエラーコード。
+          notification_limit_exceeded = 送信回数上限超過 / rate_limited = 送信基盤のレート制限。
+        enum:
+        - notification_limit_exceeded
+        - rate_limited
+        example: notification_limit_exceeded
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: このイベントの送信回数が上限（24時間あたり5回）に達しました。しばらく待ってから再度お試しください
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotificationRateLimitedErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotificationRateLimitedErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipantInput:
+    properties:
+      category:
+        description: |-
+          Category は参加者カテゴリ（必須・255文字以内）。
+          そのイベントの費用カテゴリ（costs[].category）に実在する名前を指定する。
+          大文字小文字は区別しない。
+        example: 大人
+        maxLength: 255
+        type: string
+      headCount:
+        description: |-
+          HeadCount はそのカテゴリの人数（必須・1以上）。0人のカテゴリは送らない。
+          participants 全体の合計は10人以下であること。
+        example: 2
+        minimum: 1
+        type: integer
+    required:
+    - category
+    - headCount
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipantResponse:
+    properties:
+      category:
+        description: Category は参加者カテゴリ。
+        example: 大人
+        type: string
+      headCount:
+        description: HeadCount はそのカテゴリの人数。
+        example: 2
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipationStatusResponse:
+    description: 認証ユーザー自身の最新の参加状態。履歴が1件もない場合は action=null, participating=false, updatedAt=null。
+    properties:
+      action:
+        description: |-
+          Action は最新の参加アクション。履歴なしの場合は null。
+          "join" または "leave" のいずれか。
+        example: join
+        type: string
+        x-nullable: true
+      participating:
+        description: |-
+          Participating は最新アクションから派生した参加フラグ。
+          action="join" なら true、それ以外（leave or 履歴なし）は false。
+        example: true
+        type: boolean
+      updatedAt:
+        description: UpdatedAt は最新アクションの発生日時(RFC3339)。履歴なしの場合は null。
+        example: "2026-07-01T12:00:00Z"
+        type: string
+        x-nullable: true
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PresignRequest:
+    description: アップロード用署名付き URL の発行リクエスト。
+    properties:
+      contentType:
+        description: |-
+          ContentType は MIME タイプ。
+          画像: "image/jpeg" / "image/png"
+          PDF: "application/pdf"
+        example: image/jpeg
+        type: string
+      kind:
+        description: Kind はアップロードするファイルの種別。"image" または "pdf" のみ有効。
+        enum:
+        - image
+        - pdf
+        example: image
+        type: string
+      size:
+        description: |-
+          Size はアップロードするファイルのサイズ（バイト）
+          image は最大10MiB、pdf は最大20MiB
+        example: 10485760
+        type: integer
+    required:
+    - contentType
+    - kind
+    - size
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PresignResponse:
+    description: アップロード用署名付き URL とオブジェクトキー。
+    properties:
+      expiresAt:
+        description: ExpiresAt は署名付き URL の有効期限(RFC3339)。
+        example: "2026-07-01T10:05:00Z"
+        type: string
+      objectKey:
+        description: ObjectKey はアップロード先のオブジェクトキー。イベント作成時に imageObjectKeys/pdfObjectKeys
+          に渡す。
+        example: natueve/tmp/profile-uuid/uuid.jpg
+        type: string
+      uploadUrl:
+        description: UploadURL はファイルを直接 PUT するための署名付き URL。
+        example: https://xxxxx.r2.cloudflarestorage.com/natuportal/natueve/tmp/profile-uuid/uuid.jpg?X-Amz-...
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PreviewJoinResponse:
+    properties:
+      participants:
+        description: |-
+          Participants は申込時に保存したカテゴリ別人数（カテゴリ名の昇順）。
+          API 経由の申込では必ず1件以上入る。DB は内訳0件を禁じていないため、
+          直接 INSERT された行では空配列になりうる（ADR-0026）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipantResponse'
+        type: array
+      partySize:
+        description: |-
+          PartySize は申込時に保存した参加人数。
+          API 経由の申込では participants の headCount 合計と一致する。
+        example: 3
+        type: integer
+    required:
+    - participants
+    - partySize
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileEventCounts:
+    properties:
+      attended:
+        description: Attended は参加済みのイベントの件数。
+        example: 3
+        type: integer
+      hosted:
+        description: Hosted は主催したイベントの件数。
+        example: 4
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileEventListResponse:
+    description: 指定種別のイベント一覧と、公開する2種別の件数。
+    properties:
+      counts:
+        allOf:
+        - $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileEventCounts'
+        description: Counts は公開する2種別の件数。タブのバッジ表示に使う（1回のリクエストで揃う）。
+      events:
+        description: Events はイベントサマリーの一覧（リクエストの type に対応する）。
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventSummary'
+        type: array
+      limit:
+        description: Limit は正規化後の実際に使われた取得件数。
+        example: 20
+        type: integer
+      offset:
+        description: Offset は正規化後の実際に使われた取得開始位置。
+        example: 0
+        type: integer
+      totalCount:
+        description: TotalCount はリクエストした種別の総件数（counts の該当値と一致する）。
+        example: 3
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfilePublic:
+    properties:
+      avatarUrl:
+        description: AvatarURL はアバター画像 URL(未設定なら空)。
+        example: https://example.com/avatar.png
+        type: string
+      description:
+        description: Description は自己紹介(未設定なら空)。
+        example: イベントを楽しむのが好きです。
+        type: string
+      displayName:
+        description: DisplayName は表示名(未設定なら空)。
+        example: なちゅいべ太郎
+        type: string
+      id:
+        description: ID は Supabase Auth のユーザー ID(UUID)。
+        example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileResponse:
+    properties:
+      avatarUrl:
+        description: AvatarURL はアバター画像 URL(未設定なら空)。
+        example: https://example.com/avatar.png
+        type: string
+      createdAt:
+        description: CreatedAt はプロフィール作成日時(RFC3339)。
+        example: "2026-06-22T12:00:00Z"
+        type: string
+      description:
+        description: Description は自己紹介(未設定なら空)。
+        example: イベントを楽しむのが好きです。
+        type: string
+      displayName:
+        description: DisplayName は表示名(未設定なら空)。
+        example: なちゅいべ太郎
+        type: string
+      email:
+        description: Email はユーザーのメールアドレス。
+        example: user@example.com
+        type: string
+      id:
+        description: ID は Supabase Auth のユーザー ID(UUID)。
+        example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        type: string
+      updatedAt:
+        description: UpdatedAt はプロフィール更新日時(RFC3339)。
+        example: "2026-06-22T12:00:00Z"
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileSummary:
+    properties:
+      avatarUrl:
+        description: AvatarURL はアバター画像 URL(未設定なら空)。
+        example: https://example.com/avatar.png
+        type: string
+      displayName:
+        description: DisplayName は表示名(未設定なら空)。
+        example: なちゅいべ太郎
+        type: string
+      id:
+        description: ID は Supabase Auth のユーザー ID(UUID)。
+        example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PushSubscriptionKeys:
+    properties:
+      auth:
+        example: tBHItJI5svbpez7KI4CCXg
+        type: string
+      p256dh:
+        example: BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM
+        type: string
+    required:
+    - auth
+    - p256dh
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PushUnavailableErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。常に push_unavailable。
+        enum:
+        - push_unavailable
+        example: push_unavailable
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: この環境ではプッシュ通知を利用できません
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PushUnavailableErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PushUnavailableErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: rate_limited
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: リクエストが多すぎます。しばらくしてから再試行してください
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ReportResponse:
+    properties:
+      content:
+        description: Content はレポート内容。
+        example: 多摩川アメリカザリガニ殲滅作戦の結果、参加者：5人、防除数：138匹でした。
+        type: string
+      createdAt:
+        description: CreatedAt はレコード作成日時(RFC3339)。
+        example: "2026-06-26T03:08:24Z"
+        type: string
+      eventId:
+        description: EventID は対象イベントのID(UUID)。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      externalUrls:
+        description: ExternalUrls は外部レポートの参照URLの一覧。無ければ空配列。
+        items:
+          type: string
+        type: array
+      id:
+        description: ID はレポートの一意識別子(UUID)。
+        example: b2c3d4e5-f6a7-8901-bcde-f23456789012
+        type: string
+      imageFilenames:
+        description: ImageFilenames は ImageObjectKeys に対応する元ファイル名（未設定は空文字）。
+        items:
+          type: string
+        type: array
+      imageObjectKeys:
+        description: ImageObjectKeys は画像オブジェクトキーの一覧。
+        items:
+          type: string
+        type: array
+      imageUrls:
+        description: |-
+          ImageUrls は ImageObjectKeys に対応する表示用の完全URL。
+          公開ベースURL（R2_PUBLIC_BASE_URL）未設定時は空配列。
+        items:
+          type: string
+        type: array
+      pdfFilenames:
+        description: PdfFilenames は PdfObjectKeys に対応する元ファイル名（未設定は空文字）。
+        items:
+          type: string
+        type: array
+      pdfObjectKeys:
+        description: PdfObjectKeys は PDF オブジェクトキーの一覧。
+        items:
+          type: string
+        type: array
+      pdfUrls:
+        description: |-
+          PdfUrls は PdfObjectKeys に対応する表示用の完全URL。
+          公開ベースURL（R2_PUBLIC_BASE_URL）未設定時は空配列。
+        items:
+          type: string
+        type: array
+      updatedAt:
+        description: UpdatedAt はレコード更新日時(RFC3339)。
+        example: "2026-06-26T03:08:24Z"
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: request_too_large
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: リクエストボディが大きすぎます（上限1MB）
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.SendEventNotificationRequest:
+    description: イベント参加者への一斉送信に必要な件名・本文。
+    properties:
+      body:
+        description: Body はメールの本文（必須・10,000文字以内）。
+        example: 明日のイベントは予報通り雨となりますが、予定通り開催します。動きやすい服装でお越しください。
+        maxLength: 10000
+        type: string
+      subject:
+        description: Subject はメールの件名（必須・255文字以内）。
+        example: 【重要】明日のイベントは雨天決行です
+        maxLength: 255
+        type: string
+    required:
+    - body
+    - subject
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.SendEventNotificationResponse:
+    properties:
+      eventId:
+        description: EventID は送信対象のイベントID。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      failedCount:
+        description: FailedCount は送信に失敗した件数。
+        example: 0
+        type: integer
+      recipientCount:
+        description: RecipientCount は送信対象の参加者数。
+        example: 12
+        type: integer
+      sentCount:
+        description: SentCount は送信に成功した件数。
+        example: 12
+        type: integer
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.SitemapEvent:
+    properties:
+      id:
+        description: ID はイベントの一意識別子(UUID)。
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        type: string
+      updatedAt:
+        description: UpdatedAt は最終更新日時(RFC3339)。
+        example: "2026-06-23T12:00:00Z"
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.TagListResponse:
+    properties:
+      tags:
+        items:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.TagResponse'
+        type: array
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.TagResponse:
+    properties:
+      id:
+        description: ID はタグの一意識別子(UUID)。
+        example: b2c3d4e5-f6a7-8901-bcde-f23456789012
+        type: string
+      name:
+        description: Name はタグ名。
+        example: 外来生物
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: unauthorized
+        type: string
+      message:
+        description: Message は人間向けのエラーメッセージ。
+        example: 認証が必要です
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorBody'
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UpdateProfileRequest:
+    properties:
+      description:
+        description: Description は自己紹介。指定時は255文字以内（空文字でリセット可）。
+        example: イベントを楽しむのが好きです。
+        type: string
+      display_name:
+        description: DisplayName は表示名。指定時は空不可・255文字以内（service で検証）。
+        example: なちゅいべ太郎
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorBody:
+    properties:
+      code:
+        description: Code は機械可読なエラーコード。
+        example: invalid_request
+        type: string
+      message:
+        description: |-
+          Message は人間向けのエラーメッセージ。
+          JSON バインド失敗時は「リクエストボディが不正です」（全エンドポイント共通）、
+          フィールド検証エラー時は「タイトルは必須です」のように原因ごとの文言が入る。
+        example: リクエストボディが不正です
+        type: string
+    type: object
+  github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorBody'
+    type: object
+info:
+  contact: {}
+  description: NatuEve のバックエンド API。中継元の確認（RELAY_*）を有効にした環境では、秘密ヘッダー X-Relay-Auth が一致しないリクエストを
+    403 で拒否する（/health と /internal/outbox/process を除く。ADR-0034）
+  title: NatuEve API
+  version: "1.0"
+paths:
+  /api/v1/events:
+    get:
+      description: |-
+        公開イベントを指定ソート順で返す。認証不要。
+        取りやめ済みのイベントは返さず、totalCount にも数えない。取りやめ済みのイベントの詳細（GET /api/v1/events/{id}）とレポートは 410 Gone（event_cancelled）を返す。
+        sort は "created_at"(デフォルト) / "event_date" のみ許可。不正値はデフォルトに戻す。
+        order は "desc"(デフォルト) / "asc" のみ許可。不正値はデフォルトに戻す。
+        sort=event_date&order=asc は、終了していないイベント（end_date >= now()）を event_date の昇順で先に、
+        終了済みのイベント（end_date < now()）を event_date の降順で後に並べ、この順で limit / offset を適用する。
+        sort=event_date&order=desc は終了済みかどうかを分けず event_date の降順で並べる。同じ値は id で並べる。
+        prifileはProfileSummaryを返す。
+        q は検索キーワード。反復指定で AND 検索になる（例: ?q=桜&q=東京）。各語はタイトル/イベント詳細/
+        主催者名/地域名/持ち物を横断して部分一致で判定し、全語に一致するイベントを返す。未指定なら全件（最大10語）。
+        照合は大文字小文字を無視し、半角/全角も同一視する（NFKC正規化。全角数字↔半角数字・全角英字↔半角英字・半角カナ↔全角カナ）。
+        tagId はタグでの絞り込み。反復指定は OR 検索になる（例: ?tagId=A&tagId=B なら A または B が付いたイベント）。
+        q と同時に指定した場合は AND（キーワード条件かつタグ条件）で絞り込む。
+        UUID 形式でない値・21件以上の指定は 400 を返す（値が空の tagId は未指定として無視する）。
+        status は開催状況での絞り込み。反復指定は OR 検索になる（例: ?status=upcoming&status=ongoing）。
+        値は upcoming(開催前: event_date > now())・ongoing(開催中: event_date <= now() かつ
+        end_date >= now())・ended(開催後: end_date < now()) の3値で、排他かつ網羅（どのイベントも必ず1つに該当）。
+        q・tagId と同時に指定した場合は AND で絞り込む。許可値以外（大文字表記等）は 400 を返す
+        （値が空の status は未指定として無視する）。status は開催状況（時間軸）のみを表す。
+        location は地域での絞り込み。反復指定は OR 検索になる（例: ?location=東京都&location=神奈川県）。
+        q が5項目（タイトル/詳細/主催者名/地域名/持ち物）を横断するのに対し、location は地域名のみを
+        対象に部分一致で判定する。q・tagId・status と同時に指定した場合は AND で絞り込む。
+        照合は大文字小文字を無視し、半角/全角も同一視する（NFKC正規化。q と同じ規則）。
+        重複指定は1件として扱い、重複除去後の件数が201件以上、または1件あたり256文字以上の指定は
+        400 を返す（値が空の location は未指定として無視する）。
+        location に送る値は正式名称で指定する。都道府県は"京都府"/"東京都"のように正式名称、
+        市区町村は"兵庫県神戸市"のように都道府県名を前置した形で送る。部分一致のため"京都"のような
+        略称を送ると"東京都"に部分一致してしまう（"東京都"が"京都"を含むため）。"府中市"のように
+        複数県に同名の市区町村が存在するため、都道府県名の前置が必要になる。サーバー側では
+        値の形式を検証しない。
+        推奨: 階層UIで親（都道府県）を全選択した場合は親のみを送るとよい。部分一致のため
+        "兵庫県"1件で配下の市区町村をすべてカバーできる。全選択の場合は location 自体を
+        省略する方が速い。これは推奨であり必須ではない。
+        hasReport=true はレポートが投稿されているイベントだけに絞り込む。q・tagId・status・location と
+        同時に指定した場合は AND で絞り込む。受け付ける値は前後の空白を除いて true と完全一致するもののみで、false・TRUE・1 等は
+        400 を返す（値が空の hasReport は未指定として無視する）。レポートの有無で絞り込まないときは
+        hasReport=false を送らず、パラメータ自体を省略する。
+        各イベントの hasReport はレポートの有無を表し、false のときも省略しない。
+        同一 IP から平均 2回/秒・バースト30回を超えると 429 を返す。
+      parameters:
+      - collectionFormat: multi
+        description: 検索キーワード(反復指定でAND検索。各語を5項目横断・部分一致・大小無視。最大10件)
+        in: query
+        items:
+          type: string
+        name: q
+        type: array
+      - collectionFormat: multi
+        description: 絞り込むタグID(UUID。反復指定でOR検索。最大20件)
+        in: query
+        items:
+          type: string
+        name: tagId
+        type: array
+      - collectionFormat: multi
+        description: 開催状況(upcoming|ongoing|ended。反復指定でOR検索)
+        in: query
+        items:
+          type: string
+        name: status
+        type: array
+      - collectionFormat: multi
+        description: 絞り込む地域(location への部分一致。反復指定でOR検索。最大200件・1件255文字以内)
+        in: query
+        items:
+          type: string
+        name: location
+        type: array
+      - description: レポートのあるイベントだけに絞り込む(true のみ指定可。省略時は絞り込まない)
+        enum:
+        - "true"
+        in: query
+        name: hasReport
+        type: string
+      - description: 'ソートカラム(created_at|event_date, default: created_at)'
+        in: query
+        name: sort
+        type: string
+      - description: 'ソート順(asc|desc, default: desc)'
+        in: query
+        name: order
+        type: string
+      - description: 取得件数(default 20, 最大 100)
+        in: query
+        name: limit
+        type: integer
+      - description: 取得開始位置(default 0)
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: イベント一覧取得
+      tags:
+      - event
+    post:
+      consumes:
+      - application/json
+      description: 認証済みユーザーが新規イベントを投稿する。
+      parameters:
+      - description: イベント投稿リクエスト
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateEventRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント投稿
+      tags:
+      - event
+  /api/v1/events/{id}:
+    get:
+      description: |-
+        指定されたイベントIDの詳細情報を取得する。
+        取りやめ済みのイベントは 410 Gone（event_cancelled）を返す。主催者本人のリクエストでも同じ。
+        410 の本文にはイベントのタイトルや取りやめ日時を含めない。
+        200 の cancelledAt は常に省略される。
+        participantCount は現在申込中の参加人数の合計で、定員未設定（capacity=0）でも返す。
+        未確定（pending）の申込は含まない。
+        定員がある場合の残り人数は capacity - participantCount で算出する。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCancelledErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: イベント詳細取得
+      tags:
+      - event
+  /api/v1/events/{id}/absence:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        認証必須。ログイン参加者が欠席理由を添えて参加を取り消す。
+        参加行を削除し、参加状態ログへ action=absence を1件追記する。
+        主催者宛ての欠席連絡メールを outbox に予約し、非同期で送信する（レスポンスには含まれない）。
+        reason は任意。指定する場合は illness(体調不良) / family(家庭の都合) /
+        weather_transport(天候・交通) / other(その他) の4値のいずれか。
+        reason 未指定時はレスポンスの reason が null になり、主催者メールには「記載なし」と記す。
+        detail は任意（trim 後200文字以内）。未指定時はレスポンスの detail が null になる。
+        申込期限ありイベントで期限前に呼ぶと 409 Conflict（before_deadline）を返す
+        （期限前のキャンセルは参加キャンセル API を利用する）。
+        end_date 経過後は 409 Conflict（event_ended）、取消済みイベントは 409 Conflict（event_cancelled）を返す。
+        そのイベントに参加していない場合は 404 not_found を返す。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 欠席連絡
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceEventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "404":
+          description: 'not_found: イベント不存在 または 未参加'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "409":
+          description: 'before_deadline: 申込期限前 / event_ended: 終了済み / event_cancelled:
+            取消済み'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.AbsenceConflictErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント欠席連絡
+      tags:
+      - event
+  /api/v1/events/{id}/cancel:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        イベント主催者がイベントを開催取りやめにする。主催者のみ実行可能。
+        非冪等: 参加者へ送る通知メールの件名・本文は任意で受け取り、省略時は
+        サーバーが既定文面を補ったうえで、キャンセル確定と同一トランザクションで
+        通知を outbox に予約する（バックグラウンドワーカーが個別送信する）。
+        既にキャンセル済みのイベントに対する呼び出しは 409 を返す。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: キャンセル通知リクエスト
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CancelEventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CancelEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ForbiddenErrorResponse'
+        "409":
+          description: 'already_cancelled: このイベントは既にキャンセルされています'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConflictErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベントの取りやめ（キャンセル）
+      tags:
+      - event
+  /api/v1/events/{id}/join:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        認証は任意。ログイン時のみ profileId が記録される。
+        Authorization ヘッダなし → ゲスト参加。申込は未確定（pending）として保存され、
+        申込者のメールアドレスに確認メールが送信される。確認トークンで確定するまで
+        参加者一覧・参加人数・定員判定には含まれない。
+        ヘッダありでトークンが無効 → 401 で中断。
+        ヘッダありで有効 → ログイン参加として即時確定する。
+        参加人数はカテゴリ別の内訳（participants）で送る。カテゴリにはイベントの費用カテゴリ名
+        （イベント詳細の costs[].category）を指定する。大文字小文字は区別しない。
+        合計人数（partySize）はサーバーが内訳から算出するため、リクエストでは送らない。
+        0人のカテゴリは送らない。存在しないカテゴリ・重複カテゴリ・0以下の人数は400を返す。
+        participants の headCount の合計が10人を超える場合は400（party_size_exceeded）を返す。
+        イベント定員を超える場合は409 Conflict（capacity_full）を返す（合計10人以下の申込に限る）。
+        定員判定は確定済みの申込だけを数える。
+        未ログインで申込済みのメールアドレスから再申込した場合は、新規申込と同じ 201 と
+        本文の形で応答し（既存申込の内容は返さない）、そのアドレスに
+        「すでに申込まれています」の案内メールを送信する。
+        ログイン中で同一プロフィールまたは同一メールアドレスの申込が既にある場合
+        （自分以外の申込を含む）は 409 already_joined を返す（案内メールは送らない）。
+        申込期限ありイベントで期限経過後に呼ぶと 409 Conflict（deadline_passed）を返す。
+        申込期限なしイベントは終了日時（endDate）経過後の呼び出しで 409 Conflict（event_ended）を返す。
+        取りやめ済みのイベントへの申込は 409 Conflict（event_cancelled）を返す。
+        確認・案内メールは outbox に予約され、非同期で送信される（レスポンスには含まれない）。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 参加申込
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.JoinEventRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.JoinEventResponse'
+        "400":
+          description: 'invalid_request: 入力値が不正です / party_size_exceeded: participants
+            の合計が10人を超えています'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "409":
+          description: 'already_joined: ログイン中で同一プロフィールまたは同一メールアドレスの申込が既にある / capacity_full:
+            定員に達しています / deadline_passed: 申込期限経過後 / event_ended: イベント終了後 / event_cancelled:
+            イベント取消済み'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.JoinConflictErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント参加
+      tags:
+      - event
+  /api/v1/events/{id}/join/confirm:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        確認メールのリンクから呼ぶ。認証は不要。
+        未ログインで申し込んだ未確定の申込を、確認トークンで確定する。
+        トークンは発行から24時間有効で、確定に成功すると使用済みになる。
+        有効期限切れ・不正・使用済みのトークンは 400 invalid_request を返す。
+        確定時は確定済みの申込だけで定員を再確認する。申込期限は再確認しない。
+        イベント定員を超える場合は 409 Conflict（capacity_full）を返す。
+        取消済みイベントは 409 Conflict（event_cancelled）、終了済みは 409 Conflict（event_ended）を返す。
+        レスポンスには確定した申込のカテゴリ別人数（participants）と合計（partySize）を含む。
+        participants / partySize は申込時に保存した内容で、現在のイベント設定から再計算しない。
+        mailAddress・username は返さない。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 確認トークン
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinResponse'
+        "400":
+          description: 'invalid_request: 確認リンクが無効か、有効期限が切れています'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "409":
+          description: 'capacity_full: 定員に達しています / event_ended: イベント終了後 / event_cancelled:
+            イベント取消済み'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinConflictErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: イベント参加申込の確定
+      tags:
+      - event
+  /api/v1/events/{id}/join/preview:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        確認メールのリンクから呼ぶ。認証は不要。
+        確認トークンに対応する未確定申込の内容（カテゴリ別人数と合計）を返す。
+        トークンはリクエストボディで受け取る（confirm と同じ。平文トークンを URL に載せない）。
+        トークンは消費しないため、呼び出した後でも POST /api/v1/events/{id}/join/confirm で確定できる。
+        無効・期限切れ・使用済みのトークンは 400 invalid_request を返す。
+        イベントの取消・終了・定員は検証しない（表示用のため。検証は確定時に行う）。
+        participants / partySize は申込時に保存した内容で、現在のイベント設定から再計算しない。
+        mailAddress・username は返さない。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 確認トークン
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ConfirmJoinRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PreviewJoinResponse'
+        "400":
+          description: 'invalid_request: 確認リンクが無効か、有効期限が切れています'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: イベント参加申込内容のプレビュー
+      tags:
+      - event
+  /api/v1/events/{id}/leave:
+    post:
+      description: |-
+        認証必須。ログイン参加者が自身の参加を取り消す。
+        参加行を削除し、参加状態ログへ action=leave を1件追記する。
+        匿名参加（profileId=null）は本 API の対象外。
+        申込期限ありイベントで期限経過後の呼び出しは 409 Conflict（deadline_passed）で拒否される。
+        期限経過後のキャンセルは欠席連絡 API（POST /api/v1/events/{id}/absence）を利用する。
+        そのイベントに参加していない場合は 404 not_found を返す。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.LeaveEventResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "404":
+          description: 'not_found: イベント不存在 または 未参加'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "409":
+          description: 'deadline_passed: 申込期限経過後'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.LeaveConflictErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント参加キャンセル
+      tags:
+      - event
+  /api/v1/events/{id}/members:
+    get:
+      description: |-
+        イベント主催者が、参加者一覧を取得する。主催者のみ閲覧可能。
+        未確定（pending）の申込は含まれない。
+        profile は参加者のプロフィールサマリー。匿名参加の場合は null。
+        participants は申込のカテゴリ別人数（カテゴリ名の昇順）。内訳を持たない申込では空配列。
+        イベント不存在は 400 invalid_request（兄弟エンドポイントと統一）。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventMemberListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ForbiddenErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント参加者一覧取得
+      tags:
+      - event
+  /api/v1/events/{id}/members/me:
+    get:
+      description: |-
+        認証必須。ログイン中ユーザー自身の、指定イベントに対する申込内容を返す。
+        参加費（金額）は含まない。カテゴリごとの金額はイベント詳細（GET /api/v1/events/{id}）の costs を参照する。
+        participants はカテゴリ名の昇順。申込時にカテゴリ別の内訳が必須のため1件以上返る。
+        未申込・参加キャンセル済み・匿名で申し込んだ場合は 404 を返す。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.MyEventApplicationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "404":
+          description: 'not_found: イベント不存在 または 未申込'
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント申込内容取得
+      tags:
+      - event
+  /api/v1/events/{id}/notifications:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        イベント主催者が、参加者全員へ運用通知メールを一斉送信する。送信できるのはイベント主催者のみ。
+        同一イベントからの送信は24時間あたり上限5回（ADR-0051）。上限超過時は429を返し、メールは1通も送信されない。
+        上限以内の送信は、これまでどおり全参加者へ送信される。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 一斉送信リクエスト
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.SendEventNotificationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.SendEventNotificationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ForbiddenErrorResponse'
+        "429":
+          description: 送信回数上限超過（notification_limit_exceeded）または送信基盤のレート制限（rate_limited）
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotificationRateLimitedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント参加者への一斉送信
+      tags:
+      - notification
+  /api/v1/events/{id}/participation-logs:
+    get:
+      description: |-
+        認証ユーザー自身の、指定イベントに対する最新の参加状態を取得する。
+        申し込もうとしているユーザーが既に参加しているかを判定するために使う。
+        履歴が1件もない場合は action=null, participating=false, updatedAt=null を返す（200）。
+        主催者権限は不要。本人の参加状態のみを返す。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ParticipationStatusResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント参加状態取得
+      tags:
+      - event
+    post:
+      consumes:
+      - application/json
+      deprecated: true
+      description: |-
+        イベント参加/キャンセルは別APIへ移行したため、本エンドポイントは現在無効。
+        呼び出すと 410 Gone を返す。実装はサーバ内に温存しており、将来再有効化する可能性がある。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 参加状態
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateParticipationLogRequest'
+      produces:
+      - application/json
+      responses:
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.GoneErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: イベント参加状態ログ追加（廃止予定・現在無効）
+      tags:
+      - event
+  /api/v1/events/{id}/report:
+    get:
+      description: |-
+        指定したイベントIDに紐づくレポートを取得する。1イベント1レポート。認証不要。
+        イベントが取りやめ済みなら、レポートの有無にかかわらず 410 Gone（event_cancelled）を返す。
+      parameters:
+      - description: イベントID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ReportResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.EventCancelledErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: レポート取得
+      tags:
+      - report
+  /api/v1/me:
+    get:
+      description: 認証済みユーザー自身のプロフィールを返す(初回アクセス時に自動作成)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 本人プロフィール取得
+      tags:
+      - user
+    patch:
+      consumes:
+      - application/json
+      description: 認証済みユーザー自身のプロフィールを更新する
+      parameters:
+      - description: 更新内容
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 本人プロフィール更新
+      tags:
+      - user
+  /api/v1/me/events:
+    get:
+      description: |-
+        認証済みユーザー自身のイベントを種別ごとに返す。
+        type は必須。"hosted"(主催したイベント) / "applied"(申し込み中イベント) /
+        "attended"(参加済みイベント) のいずれかで、未指定・不正値は 400 を返す。
+        hosted は自分が投稿したイベント全件（過去を含む）。
+        取りやめ済みのイベントはどの種別にも含めず、counts と totalCount にも数えない。
+        applied は申込済みでイベント終了日時(endDate)が未到来のもの、attended は終了日時を過ぎたもの。
+        参加をキャンセル(leave)したイベントと、ログインせずに申し込んだイベントは applied / attended に含まれない。
+        counts には3種別すべての件数を常に含める（タブのバッジ表示用）。totalCount は type に対応する件数。
+        events の各要素は GET /api/v1/events と同じ EventSummary。
+        sort は "created_at"(デフォルト) / "event_date" のみ許可。不正値はデフォルトに戻す。
+        order は "desc"(デフォルト) / "asc" のみ許可。不正値はデフォルトに戻す。
+      parameters:
+      - description: 取得する種別(hosted|applied|attended)
+        in: query
+        name: type
+        required: true
+        type: string
+      - description: 'ソートカラム(created_at|event_date, default: created_at)'
+        in: query
+        name: sort
+        type: string
+      - description: 'ソート順(asc|desc, default: desc)'
+        in: query
+        name: order
+        type: string
+      - description: 取得件数(default 20, 最大 100)
+        in: query
+        name: limit
+        type: integer
+      - description: 取得開始位置(default 0)
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.MyEventListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: マイページのイベント一覧取得
+      tags:
+      - user
+  /api/v1/profiles/{id}:
+    get:
+      description: 指定したユーザー ID のプロフィールを返す
+      parameters:
+      - description: ユーザー ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfilePublic'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: ユーザープロフィール取得
+      tags:
+      - user
+  /api/v1/profiles/{id}/events:
+    get:
+      description: |-
+        指定したユーザーが主催したイベント／参加済みイベントを返す。認証不要。
+        type は必須。"hosted"(主催したイベント) / "attended"(参加済みイベント) のいずれかで、
+        未指定・不正値は 400 を返す。"applied"(申し込み中) は本人限定のため公開せず、
+        本人が取得する場合は GET /api/v1/me/events を使う。
+        hosted はそのユーザーが投稿したイベント全件（過去を含む）。
+        取りやめ済みのイベントはどの種別にも含めず、counts と totalCount にも数えない。
+        attended は申込済みでイベント終了日時(endDate)を過ぎたもの。
+        参加をキャンセル(leave)したイベントと、ログインせずに申し込んだイベントは attended に含まれない。
+        counts には公開する2種別の件数を常に含める（タブのバッジ表示用）。totalCount は type に対応する件数。
+        events の各要素は GET /api/v1/events と同じ EventSummary。
+        sort は "created_at"(デフォルト) / "event_date" のみ許可。不正値はデフォルトに戻す。
+        order は "desc"(デフォルト) / "asc" のみ許可。不正値はデフォルトに戻す。
+      parameters:
+      - description: ユーザー ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 取得する種別(hosted|attended)
+        in: query
+        name: type
+        required: true
+        type: string
+      - description: 'ソートカラム(created_at|event_date, default: created_at)'
+        in: query
+        name: sort
+        type: string
+      - description: 'ソート順(asc|desc, default: desc)'
+        in: query
+        name: order
+        type: string
+      - description: 取得件数(default 20, 最大 100)
+        in: query
+        name: limit
+        type: integer
+      - description: 取得開始位置(default 0)
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ProfileEventListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.NotFoundErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: プロフィールのイベント一覧取得
+      tags:
+      - user
+  /api/v1/push/subscriptions:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        ブラウザの PushSubscription.toJSON() の結果を送る。同じ endpoint を再登録すると、呼び出したユーザーの購読として上書きする。
+        endpoint は https の URL で、ホスト名が fcm.googleapis.com / updates.push.services.mozilla.com / web.push.apple.com / *.notify.windows.com のいずれかに一致するものだけを受け付ける。
+        ユーザー情報・443 以外のポート・IP アドレスを含む URL、base64url でない keys は 400。
+        サーバーに VAPID 鍵が設定されていない環境では 503（push_unavailable）を返す。
+      parameters:
+      - description: 購読情報
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreatePushSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 登録した
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PushUnavailableErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: プッシュ通知の購読を登録する
+      tags:
+      - push
+  /api/v1/push/subscriptions/unsubscribe:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        呼び出したユーザーの購読のうち、endpoint が一致するものを削除する。該当する購読がなくても 204 を返す。
+        サーバーに VAPID 鍵が設定されていない環境では 503（push_unavailable）を返す。
+      parameters:
+      - description: 解除する購読の endpoint
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.DeletePushSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: 解除した（該当する購読がなかった場合を含む）
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PushUnavailableErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: プッシュ通知の購読を解除する
+      tags:
+      - push
+  /api/v1/reports:
+    post:
+      consumes:
+      - application/json
+      description: 認証済みユーザーがイベントに対してレポートを投稿する。
+      parameters:
+      - description: レポート投稿リクエスト
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateReportRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ForbiddenErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: レポート投稿
+      tags:
+      - report
+  /api/v1/sitemap/events:
+    get:
+      description: |-
+        sitemap用に、イベントIDと最終更新日時を返す。認証不要。
+        取りやめ済みのイベントは含まない。上限は50,000件で、超過時は最終更新日時の新しいものを返す。
+        最終更新日時はレポート投稿でも更新される。
+        同一 IP から平均 1回/分・バースト5回を超えると 429 を返す。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.SitemapEvent'
+            type: array
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: sitemap用イベント一覧取得
+      tags:
+      - event
+  /api/v1/tags:
+    get:
+      description: タグ一覧を取得する。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.TagListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: タグ一覧取得
+      tags:
+      - tag
+    post:
+      consumes:
+      - application/json
+      description: 新しいタグを登録する。
+      parameters:
+      - description: タグ作成
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.CreateTagRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.TagResponse'
+        "400":
+          description: 入力エラー
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ErrorResponse'
+        "401":
+          description: 未認証
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "409":
+          description: タグ重複
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ErrorResponse'
+        "500":
+          description: サーバーエラー
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: タグ作成
+      tags:
+      - tag
+  /api/v1/uploads/presign:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        指定した kind/contentType に対応する R2 tmp 領域への PUT 署名付き URL を返す。
+        返却された uploadUrl に直接 PUT することでクライアントがファイルをアップロードできる。
+        取得した objectKey をイベント作成時の imageObjectKeys/pdfObjectKeys に渡すこと。
+        kind="image": image/jpeg, image/png のみ対応（WebP は MVP 非対応）。
+        kind="pdf": application/pdf のみ対応。
+        size にはアップロードするファイルの実際のバイト数を指定します。
+        image は 10MiB、pdf は 20MiB まで指定できます。上限を超える場合は 400 を返します。
+        uploadUrl への PUT は、size と同じサイズのリクエストボディと、contentType と同じ Content-Type で送信してください。
+        どちらかが一致しない場合、R2 は 403 を返します。
+      parameters:
+      - description: presign リクエスト
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PresignRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.PresignResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.UnauthorizedErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: アップロード用署名付き URL 発行
+      tags:
+      - upload
+  /contact:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        認証不要。categoryは必須、messageは任意（trim後2000文字以内）。
+        202はoutboxへの受付完了であり、メール配信完了ではない。IPごとに平均5回/分・burst 5。
+        お問い合わせ全体で直近24時間に10件まで受付。上限超過は429 / rate_limitedで、保存・送信されない。
+      parameters:
+      - description: お問い合わせ内容
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ContactRequest'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ContactResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.ValidationErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RequestTooLargeErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.RateLimitedErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.InternalErrorResponse'
+      summary: 運営へのお問い合わせを受け付ける
+      tags:
+      - contact
+  /health:
+    get:
+      description: サーバーが正常に稼働しているか確認する
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_GokujyouKaisennDonnburi_NatuEve_API_internal_model.HealthResponse'
+      summary: ヘルスチェック
+      tags:
+      - system
+securityDefinitions:
+  BearerAuth:
+    description: Supabase Auth が発行した JWT を "Bearer <token>" 形式で指定する
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
