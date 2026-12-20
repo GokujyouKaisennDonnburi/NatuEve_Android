@@ -1,0 +1,136 @@
+import java.io.StringReader
+import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+val localPropertiesText = providers
+    .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+    .asText
+    .orNull
+val localProperties = Properties().apply {
+    if (!localPropertiesText.isNullOrEmpty()) {
+        StringReader(localPropertiesText).use(::load)
+    }
+}
+
+fun localProperty(key: String): String = localProperties.getProperty(key).orEmpty().trim()
+
+fun String.asBuildConfigString(): String =
+    "\"" +
+        replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\n", "\\n")
+            .replace("\r", "\\r") +
+        "\""
+
+val stgSupabasePublishableKey = localProperty("supabase.stg.publishableKey")
+val prodSupabasePublishableKey = localProperty("supabase.prod.publishableKey")
+
+android {
+    namespace = "org.natuportal.natueve"
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+
+    defaultConfig {
+        applicationId = "org.natuportal.natueve"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    flavorDimensions += "environment"
+    productFlavors {
+        create("stg") {
+            dimension = "environment"
+            applicationIdSuffix = ".stg"
+            buildConfigField("String", "API_BASE_URL", "\"https://natueve-api-stg.natuportal.org\"")
+            buildConfigField("String", "SUPABASE_URL", "\"https://mxtjfurilkrewjdwslxl.supabase.co\"")
+            buildConfigField(
+                "String",
+                "SUPABASE_PUBLISHABLE_KEY",
+                stgSupabasePublishableKey.asBuildConfigString(),
+            )
+        }
+        create("prod") {
+            dimension = "environment"
+            buildConfigField("String", "API_BASE_URL", "\"https://natueve-api.natuportal.org\"")
+            buildConfigField("String", "SUPABASE_URL", "\"https://tpszowxdhvthxyqorvwr.supabase.co\"")
+            buildConfigField(
+                "String",
+                "SUPABASE_PUBLISHABLE_KEY",
+                prodSupabasePublishableKey.asBuildConfigString(),
+            )
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+val validateProdReleaseSupabaseKey = tasks.register("validateProdReleaseSupabaseKey") {
+    val isKeyPresent = prodSupabasePublishableKey.isNotBlank()
+    inputs.property("supabaseProdPublishableKeyPresent", isKeyPresent)
+    doLast {
+        if (!isKeyPresent) {
+            throw GradleException(
+                "prodRelease build failed: supabase.prod.publishableKey is empty in local.properties. " +
+                    "Set it in local.properties (see local.properties.example) before building prodRelease.",
+            )
+        }
+    }
+}
+
+tasks.matching { it.name == "preProdReleaseBuild" }.configureEach {
+    dependsOn(validateProdReleaseSupabaseKey)
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+
+    implementation(platform(libs.kotlinx.serialization.bom))
+    implementation(libs.kotlinx.serialization.core)
+}
