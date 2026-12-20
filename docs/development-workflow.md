@@ -1,0 +1,60 @@
+# 開発の進め方
+
+## ビルドの種類（flavor × build type）
+
+アプリは「接続先（flavor）」と「ビルドの種類（build type）」の組み合わせで 4 通りに作り分ける。
+
+|  | debug（開発中に動かす版） | release（配布する版） |
+|---|---|---|
+| **stg**（検証用サーバーにつなぐ） | stgDebug | stgRelease |
+| **prod**（本番サーバーにつなぐ） | prodDebug | **prodRelease ← 利用者に配る版** |
+
+| flavor | applicationId | API | Supabase |
+|---|---|---|---|
+| stg | `org.natuportal.natueve.stg` | https://natueve-api-stg.natuportal.org | https://mxtjfurilkrewjdwslxl.supabase.co |
+| prod | `org.natuportal.natueve` | https://natueve-api.natuportal.org | https://tpszowxdhvthxyqorvwr.supabase.co |
+
+- applicationId が違うので、stg と prod は同じ端末に両方入れられる。
+- 接続先 URL は公開値なので、flavor ごとの設定に直接書く。
+
+### Supabase の公開キー
+
+- 公開キー（publishable key）は `local.properties` に書く。`local.properties` は Git に入れない。
+- 項目名は `local.properties.example` を参照する（`supabase.stg.publishableKey` / `supabase.prod.publishableKey`）。
+- 公開キーが空でも **debug はビルドできる**。
+- **prodRelease だけは、公開キーが空だとビルドを失敗させる。** 空のままでは、ログインできないアプリを利用者に配ってしまうため。
+- service_role キー、署名鍵、NatuEve_API 側のシークレットは、アプリにも Git にも入れない。
+
+## AI との分担（GitHub Issue × Orca）
+
+| 担当 | やること |
+|---|---|
+| 計画担当（main の Chat に常駐） | Issue を書く、担当 AI を起動する、質問に答える、PR をレビューし、OK ならマージする。コードは書かない |
+| 担当 AI（Antigravity / opencode / Claude Code） | Issue の内容を実装し、PR を出して、計画担当に報告する |
+| 人 | 方針の判断、仕様で決まっていないことへの回答 |
+
+Orca の具体的な使い方は [orca-guide.md](./orca-guide.md)、コミット・PR・マージの規約は [contributing.md](./contributing.md) を参照。
+
+- **GitHub Issue が仕様の正本。** 作業内容・完了条件・禁止事項は Issue に書く。途中で方針が変わったら Issue に追記する。
+- **Orca は実行と連絡に使う。** 担当 AI の起動、進み具合の確認、質問とその回答を Orca で行う。
+
+### 1 Issue = 1 worktree = 1 担当 AI
+
+- Issue ごとに worktree（`issue-N`）を作り、担当 AI を 1 つ割り当てる。
+- 担当 AI はその worktree で `issue/<番号>` ブランチを切り、実装し、PR を出す。main で直接作業しない。
+- 1 つの worktree を複数の AI が同時に触らない。
+- 担当 AI を交代するとき（トークン切れなど）は、前の担当を止めてから、同じ worktree で次の AI を起動する。
+  Issue と、それまでの作業内容（コミット・PR・報告）を引き継ぎに使う。
+- 依存の無い Issue は並行して進めてよい（同時に 4 つ程度まで）。
+
+### 担当 AI の選び方
+
+| 状況 | 担当 |
+|---|---|
+| 普段の実装 | Antigravity（Chat） |
+| ビルドやコマンドを何度も回す作業 | opencode（CLI） |
+| 判断が難しい作業、トークンに余裕があるとき | Claude Code |
+
+### Issue のタイトル
+
+`難度：高|中|低：タスク：内容` の形で書く。
