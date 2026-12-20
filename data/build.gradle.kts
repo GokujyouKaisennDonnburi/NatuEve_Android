@@ -102,6 +102,9 @@ openApiGenerate {
     generateModelDocumentation.set(false)
     generateModelTests.set(false)
     cleanupOutput.set(true)
+    // number は BigDecimal + @Contextual で生成され、kotlinx.serialization で変換できないため Double にする
+    // （API 側は Go の float64）
+    typeMappings.set(mapOf("number" to "kotlin.Double"))
     configOptions.set(
         mapOf(
             "serializationLibrary" to "kotlinx_serialization",
