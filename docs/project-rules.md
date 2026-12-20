@@ -1,0 +1,89 @@
+# プロジェクトの前提とルール
+
+「なちゅいべ」をモバイル化する Android アプリのリポジトリ。ここに書いたことは、人も AI も必ず守る。
+変える場合は、計画担当と人で合意し、ADR を書いてから変える。
+
+## 参照リポジトリ（読み取りのみ。変更しない）
+
+- Web: https://github.com/GokujyouKaisennDonnburi/NatuEve_Web_Frontend
+- API: https://github.com/GokujyouKaisennDonnburi/NatuEve_API
+- 旧 NatuEve_Mobile の構成は引き継がない
+
+## 確定事項
+
+| 項目 | 内容 |
+|---|---|
+| applicationId / namespace | `org.natuportal.natueve`（natuive は誤記） |
+| SDK | minSdk 26 / targetSdk 36 / compileSdk 37 |
+| ビルド | AGP 9.5.3、Gradle 9.6.0 以上、JDK 17 |
+| 言語・UI | Kotlin、Jetpack Compose、Material 3 |
+| 画面遷移 | androidx.navigation3（Navigation 2 は使わない） |
+| 通信 | Ktor Client + kotlinx.serialization |
+| DI | Koin |
+| 日時 | kotlinx-datetime |
+| 認証 | Supabase Auth |
+
+## 依存関係
+
+- BOM があるもの（Compose など）は BOM、それ以外は Version Catalog（`gradle/libs.versions.toml`）で管理する
+- `build.gradle.kts` にバージョンを直接書かない
+- alpha / beta / RC は使わない
+- バージョンは記憶で決めず、公式情報で最新の安定版と互換性を確かめてから決める
+
+## モジュール構成
+
+- UI、ビジネスロジック、データ取得を分ける
+- ビジネスロジックとモデルは純粋な Kotlin のモジュールに置き、Android / Java 固有の API に依存させない
+- 依存は内側（ビジネスロジック）に向ける
+- モジュールは必要最小限にする。増やすときは計画担当に相談する
+
+## API
+
+- Web と同じ既存の NatuEve_API を使う。API 側は変更しない
+- Kotlin の型は NatuEve_API の `api/swagger.yaml`（Swagger 2.0）から自動で生成し、手書きしない。生成物を手で編集しない
+
+## 環境と秘密情報
+
+- 検証用（stg）と本番用（prod）を product flavor で分け、同じ端末に両方入れられるようにする
+- 接続先 URL は公開値なので、flavor ごとの設定に直接書いてよい
+
+| flavor | API | Supabase |
+|---|---|---|
+| stg | https://natueve-api-stg.natuportal.org | https://mxtjfurilkrewjdwslxl.supabase.co |
+| prod | https://natueve-api.natuportal.org | https://tpszowxdhvthxyqorvwr.supabase.co |
+
+- Supabase の公開キーは `local.properties` から読む。項目名は `local.properties.example` に書く
+- 公開キーが未設定でも debug はビルドでき、prodRelease は失敗する（[development-workflow.md](./development-workflow.md)）
+- **service_role キー、署名鍵、NatuEve_API 側のシークレットは、アプリにも Git にも入れない**
+- `local.properties` をコミットしない。キーを Issue・PR・チャットに貼らない
+
+## CRITICAL: 座標の保護
+
+- 希少種・外来種の座標の保護は API サーバーの責務
+- **アプリ側で座標をぼかす処理や公開判定を実装しない**
+- **生の座標をログや端末内の保存領域に残さない**（通信の本文をログに出さない、バックアップを無効にする）
+
+## 品質
+
+- 静的解析: ktlint、detekt、Android Lint
+- 単体テストの基盤を持つ
+- GitHub Actions: PR で静的解析、テスト、stg debug のビルドを回す
+- edge-to-edge と文字サイズの拡大に対応できるテーマにする
+
+## ドキュメント
+
+| 場所 | 内容 |
+|---|---|
+| `README.md` | 必要な環境、セットアップ手順、コマンド |
+| `CLAUDE.md` / `AGENTS.md` | モジュールの境界、依存のルール、禁止事項（AI 向け） |
+| `docs/adr/` | 技術選定とモジュール構成の理由（NatuEve_API の ADR の書式に合わせる） |
+| `docs/project-rules.md` | この文書。前提とルール |
+| `docs/development-workflow.md` | ビルドの種類と AI との分担 |
+| `docs/orca-guide.md` | Orca の使い方 |
+| `docs/contributing.md` | コミット・ブランチ・PR・マージの規約 |
+
+## 進め方
+
+- 作業は Issue ごとのブランチ（`issue/<番号>`）で行い、`main` に直接 push しない
+- 1 つずつ追加し、そのたびにビルドして確かめる
+- **確認できなかったことは、できたことにせず理由を報告する**
