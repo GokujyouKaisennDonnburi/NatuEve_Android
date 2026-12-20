@@ -1,5 +1,6 @@
 import java.net.HttpURLConnection
 import java.net.URI
+import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -180,7 +181,14 @@ tasks.register("updateApiSpec") {
         if (requestedRef.isEmpty()) {
             throw GradleException("-Pref=<コミット SHA かブランチ名> を指定してください")
         }
-        val shaPattern = Regex("^[0-9a-f]{40}$")
+        // 40 桁の 16 進数は SHA、7〜39 桁の 16 進数（短い SHA）はエラー、それ以外はブランチ名として扱う
+        val shaPattern = Regex("^[0-9a-fA-F]{40}$")
+        val shortShaPattern = Regex("^[0-9a-fA-F]{7,39}$")
+        if (shortShaPattern.matches(requestedRef)) {
+            throw GradleException(
+                "短い SHA は使えません。40 桁の SHA を指定してください: -Pref=$requestedRef",
+            )
+        }
 
         fun fetch(url: String, accept: String? = null): ByteArray {
             val connection = URI(url).toURL().openConnection() as HttpURLConnection
@@ -201,10 +209,11 @@ tasks.register("updateApiSpec") {
 
         val isSha = shaPattern.matches(requestedRef)
         val sha = if (isSha) {
-            requestedRef
+            requestedRef.lowercase()
         } else {
+            val encodedRef = URLEncoder.encode(requestedRef, Charsets.UTF_8).replace("+", "%20")
             fetch(
-                "https://api.github.com/repos/$repository/commits/$requestedRef",
+                "https://api.github.com/repos/$repository/commits/$encodedRef",
                 accept = "application/vnd.github.sha",
             ).toString(Charsets.UTF_8).trim()
         }
