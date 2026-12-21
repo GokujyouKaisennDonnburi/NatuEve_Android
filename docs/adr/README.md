@@ -25,3 +25,4 @@
 | [0007](./0007-static-analysis.md) | 静的解析は ktlint 2.0.0 と、ルートだけに適用する detekt 1.23.8 | Accepted |
 | [0008](./0008-dependency-management.md) | 依存は BOM と Version Catalog で管理し、安定版だけを使う | Accepted |
 | [0009](./0009-no-backup-or-transfer.md) | バックアップと端末間移行でデータを持ち出さない | Accepted |
+| [0010](./0010-ui-layer.md) | UI 層は ViewModel と UiState の単方向データフローにし、ルールは domain に置く | Accepted |
