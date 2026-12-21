@@ -12,6 +12,8 @@ import kotlinx.serialization.json.Json
 import org.koin.dsl.module
 import org.natuportal.natueve.data.config.ApiConfig
 import org.natuportal.natueve.data.config.SupabaseConfig
+import org.natuportal.natueve.data.event.KtorEventRepository
+import org.natuportal.natueve.domain.event.EventRepository
 
 val dataModule = module {
     single {
@@ -38,4 +40,5 @@ val dataModule = module {
             install(Auth)
         }
     }
+    single<EventRepository> { KtorEventRepository(get()) }
 }
