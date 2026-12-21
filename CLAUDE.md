@@ -16,6 +16,18 @@
 - `:domain` の公開 API に出る依存は `api` で宣言する。
 - モジュールを増やさない。build-logic（convention plugin）は作らない。増やしたいときは計画担当に相談する。
 
+## UI 層（理由は [ADR-0010](docs/adr/0010-ui-layer.md)）
+
+- 公式アーキテクチャガイドに合わせる。UI 層 = `:app`、ドメイン層 = `:domain`、データ層 = `:data`。
+- 機能ごとに `ui/<機能>/` を作り、`XxxScreen.kt` / `XxxViewModel.kt` / `XxxUiState.kt` を置く。
+- 単方向データフロー: ViewModel は `StateFlow<XxxUiState>` を公開し、画面は `collectAsStateWithLifecycle()` で集める。操作は ViewModel の関数を呼んで伝える。
+- 画面（Compose）は UiState を描いて操作を伝えるだけ。ルール（入力チェック、並び替え、判定など）は `:domain` に書き、ViewModel や Compose に書かない。座標の公開判定はアプリで作らない（API の責務）。
+- ViewModel は `:domain` の UseCase / Repository インターフェースだけを呼ぶ。`:data` を直接使わない。
+- Android 固有の機能（位置情報、カメラ、ファイル、端末内保存など）は `:domain` にインターフェース、実装は `:app` か `:data`。
+- ライブラリは iOS でも使えるもの（KMP 対応）を優先する。KMP への移行は iOS をやると決まってからで、今はしない。
+- Koin: ViewModel は `viewModel { }` で登録し、画面で `koinViewModel()` で受け取る。
+- Navigation 3: `NavDisplay` に `entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator())` をこの順で入れる（`entryDecorators` を指定すると既定が置き換わるため）。画面（entry）ごとに ViewModel を持ち、閉じたら破棄される。
+
 ## 依存のルール
 
 - BOM があるものは BOM、それ以外は Version Catalog（`gradle/libs.versions.toml`）で管理する。**`build.gradle.kts` にバージョンを直接書かない。**

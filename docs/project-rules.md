@@ -40,8 +40,9 @@
 - ビジネスロジックとモデルは純粋な Kotlin のモジュールに置き、Android / Java 固有の API に依存させない
 - 依存は内側（ビジネスロジック）に向ける
 - モジュールは必要最小限にする。増やすときは計画担当に相談する
+- UI 層（ViewModel・UiState・画面遷移）の決まりは [ADR-0010](./adr/0010-ui-layer.md) を見る
 
-理由: [ADR-0001](./adr/0001-module-structure.md)
+理由: [ADR-0001](./adr/0001-module-structure.md)、[ADR-0010](./adr/0010-ui-layer.md)
 
 ## API
 
