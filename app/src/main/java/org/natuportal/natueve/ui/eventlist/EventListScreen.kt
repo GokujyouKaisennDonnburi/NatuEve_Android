@@ -98,7 +98,13 @@ fun EventListScreen(uiState: EventListUiState, actions: EventListActions, modifi
     ) { innerPadding ->
         val layoutDirection = LocalLayoutDirection.current
         val listState = rememberLazyListState()
-        LoadMoreEffect(listState = listState, loadMore = uiState.loadMore, onLoadMore = actions::onLoadMore)
+        val loadedCount = (uiState.content as? EventListContent.Loaded)?.events?.size ?: 0
+        LoadMoreEffect(
+            listState = listState,
+            loadMore = uiState.loadMore,
+            loadedCount = loadedCount,
+            onLoadMore = actions::onLoadMore,
+        )
         PullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
             onRefresh = actions::onRefresh,
@@ -134,12 +140,19 @@ fun EventListScreen(uiState: EventListUiState, actions: EventListActions, modifi
     uiState.conditionSheet?.let { ConditionFilterSheet(state = it, actions = actions) }
 }
 
-// 一覧の終わり近くまでスクロールしたら続きを読み込む。続きがあり、読み込み中でも失敗中でもないときだけ
+// 一覧の終わり近くまでスクロールしたら続きを読み込む。続きがあり、読み込み中でも失敗中でもないときだけ。
+// snapshotFlow は値が変わったときだけ流れるので、読み込んだ件数が変わったら見張り直す
+// （最初のページが短く画面に収まるときも、続けて次のページを読む）
 @Composable
-private fun LoadMoreEffect(listState: LazyListState, loadMore: LoadMoreState, onLoadMore: () -> Unit) {
+private fun LoadMoreEffect(
+    listState: LazyListState,
+    loadMore: LoadMoreState,
+    loadedCount: Int,
+    onLoadMore: () -> Unit,
+) {
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
-    LaunchedEffect(listState, loadMore) {
-        if (loadMore != LoadMoreState.Idle) return@LaunchedEffect
+    LaunchedEffect(listState, loadMore, loadedCount) {
+        if (loadMore != LoadMoreState.Idle || loadedCount == 0) return@LaunchedEffect
         snapshotFlow {
             val info = listState.layoutInfo
             val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
