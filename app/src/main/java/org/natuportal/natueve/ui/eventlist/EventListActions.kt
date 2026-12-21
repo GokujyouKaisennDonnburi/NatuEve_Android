@@ -21,6 +21,7 @@ interface EventListActions {
     fun onRegionClear()
     fun onConditionFilterClick()
     fun onConditionSheetDismiss()
+    fun onTagQueryChange(text: String)
     fun onTagToggle(tagId: String)
     fun onStatusToggle(status: EventStatusFilter)
     fun onConditionApply()

@@ -12,6 +12,8 @@ import org.koin.dsl.module
 import org.natuportal.natueve.data.config.ApiConfig
 import org.natuportal.natueve.data.config.SupabaseConfig
 import org.natuportal.natueve.data.di.dataModule
+import org.natuportal.natueve.domain.event.TagNameNormalizer
+import org.natuportal.natueve.platform.NfkcTagNameNormalizer
 import org.natuportal.natueve.ui.eventlist.EventListViewModel
 
 private val appConfigModule = module {
@@ -26,7 +28,8 @@ private val appConfigModule = module {
 
 // 画面の ViewModel。理由は ADR-0010
 private val viewModelModule = module {
-    viewModel { EventListViewModel(get()) }
+    single<TagNameNormalizer> { NfkcTagNameNormalizer }
+    viewModel { EventListViewModel(get(), get()) }
 }
 
 class NatuEveApplication :

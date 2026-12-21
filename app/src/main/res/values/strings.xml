@@ -49,6 +49,9 @@
     <string name="filter_sheet_apply">絞り込み</string>
     <string name="filter_tags">タグ</string>
     <string name="filter_tags_empty">タグを読み込めませんでした。</string>
+    <string name="filter_tags_search_placeholder">タグを検索（例: 双眼鏡）</string>
+    <string name="filter_tags_no_match">一致するタグがありません。</string>
+    <string name="filter_tags_frequent">よく使うタグ</string>
     <string name="filter_status">開催状況</string>
     <string name="filter_status_upcoming">開催前</string>
     <string name="filter_status_ongoing">開催中</string>

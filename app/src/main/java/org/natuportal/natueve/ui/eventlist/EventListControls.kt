@@ -52,7 +52,7 @@ internal fun EventListControls(uiState: EventListUiState, actions: EventListActi
                 value = uiState.searchText,
                 onValueChange = actions::onSearchTextChange,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(text = stringResource(R.string.event_list_search_placeholder)) },
+                placeholder = { SingleLinePlaceholder(text = stringResource(R.string.event_list_search_placeholder)) },
                 leadingIcon = { Icon(painter = painterResource(R.drawable.ic_search), contentDescription = null) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

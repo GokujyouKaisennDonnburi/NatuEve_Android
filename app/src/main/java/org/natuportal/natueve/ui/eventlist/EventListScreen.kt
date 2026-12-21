@@ -309,6 +309,7 @@ private object PreviewActions : EventListActions {
     override fun onRegionClear() = Unit
     override fun onConditionFilterClick() = Unit
     override fun onConditionSheetDismiss() = Unit
+    override fun onTagQueryChange(text: String) = Unit
     override fun onTagToggle(tagId: String) = Unit
     override fun onStatusToggle(status: EventStatusFilter) = Unit
     override fun onConditionApply() = Unit

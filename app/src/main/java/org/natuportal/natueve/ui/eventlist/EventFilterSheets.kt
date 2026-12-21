@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.natuportal.natueve.R
 import org.natuportal.natueve.domain.event.EventStatusFilter
+import org.natuportal.natueve.domain.event.Tag
 import org.natuportal.natueve.domain.region.RegionNodeStatus
 
 /** 地域を選ぶシート（Web の RegionFilterModal に当たる）。地方→都道府県→市区町村のツリーで選ぶ。 */
@@ -161,26 +163,73 @@ fun ConditionFilterSheet(state: ConditionSheetUiState, actions: EventListActions
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SectionTitle(text = stringResource(R.string.filter_tags))
-                if (state.tags.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.filter_tags_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        state.tags.forEach { tag ->
-                            FilterChip(
-                                selected = tag.id in state.draft.tagIds,
-                                onClick = { actions.onTagToggle(tag.id) },
-                                label = { Text(text = tag.name) },
-                            )
-                        }
-                    }
-                }
+                TagFilterSection(state = state, actions = actions)
                 SectionTitle(text = stringResource(R.string.filter_status), modifier = Modifier.padding(top = 8.dp))
                 StatusFilterSection(statuses = state.draft.statuses, onStatusToggle = actions::onStatusToggle)
             }
+        }
+    }
+}
+
+// タグ: 検索欄と候補、選んだタグ、よく使うタグ（Web の TagFilter に当たる）
+@Composable
+private fun TagFilterSection(state: ConditionSheetUiState, actions: EventListActions, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!state.hasTags) {
+            Text(
+                text = stringResource(R.string.filter_tags_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@Column
+        }
+        OutlinedTextField(
+            value = state.tagQuery,
+            onValueChange = actions::onTagQueryChange,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { SingleLinePlaceholder(text = stringResource(R.string.filter_tags_search_placeholder)) },
+            leadingIcon = { Icon(painter = painterResource(R.drawable.ic_search), contentDescription = null) },
+            singleLine = true,
+        )
+        if (state.tagQuery.isNotBlank()) {
+            if (state.tagSuggestions.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.filter_tags_no_match),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                TagChips(tags = state.tagSuggestions, selectedIds = state.draft.tagIds, onToggle = actions::onTagToggle)
+            }
+        }
+        TagChips(tags = state.otherSelectedTags, selectedIds = state.draft.tagIds, onToggle = actions::onTagToggle)
+        if (state.frequentTags.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.filter_tags_frequent),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TagChips(tags = state.frequentTags, selectedIds = state.draft.tagIds, onToggle = actions::onTagToggle)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TagChips(
+    tags: List<Tag>,
+    selectedIds: Set<String>,
+    onToggle: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (tags.isEmpty()) return
+    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        tags.forEach { tag ->
+            FilterChip(
+                selected = tag.id in selectedIds,
+                onClick = { onToggle(tag.id) },
+                label = { Text(text = tag.name) },
+            )
         }
     }
 }

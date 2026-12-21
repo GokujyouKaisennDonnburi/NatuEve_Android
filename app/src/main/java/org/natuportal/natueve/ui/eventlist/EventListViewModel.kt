@@ -18,10 +18,13 @@ import org.natuportal.natueve.domain.event.EventSort
 import org.natuportal.natueve.domain.event.EventStatusFilter
 import org.natuportal.natueve.domain.event.EventSummary
 import org.natuportal.natueve.domain.event.Tag
+import org.natuportal.natueve.domain.event.TagNameNormalizer
 import org.natuportal.natueve.domain.event.eventLocalDate
+import org.natuportal.natueve.domain.event.frequentTags
 import org.natuportal.natueve.domain.event.label
 import org.natuportal.natueve.domain.event.parseSearchKeywords
 import org.natuportal.natueve.domain.event.resolveEventStatus
+import org.natuportal.natueve.domain.event.searchTags
 import org.natuportal.natueve.domain.event.shouldShowReportLabel
 import org.natuportal.natueve.domain.region.RegionSelection
 import org.natuportal.natueve.domain.region.Regions
@@ -43,8 +46,11 @@ import kotlin.time.Instant
  * ドラフトはシートを閉じても残り、「絞り込み」を押したときに適用済みへ移して一覧を読み直す。
  */
 @Suppress("TooManyFunctions")
-class EventListViewModel(private val repository: EventRepository, private val clock: Clock = Clock.System) :
-    ViewModel(),
+class EventListViewModel(
+    private val repository: EventRepository,
+    private val tagNameNormalizer: TagNameNormalizer,
+    private val clock: Clock = Clock.System,
+) : ViewModel(),
     EventListActions {
     private val _uiState = MutableStateFlow(EventListUiState())
     val uiState: StateFlow<EventListUiState> = _uiState.asStateFlow()
@@ -59,6 +65,7 @@ class EventListViewModel(private val repository: EventRepository, private val cl
     private var expandedRegions: Set<String> = emptySet()
     private var expandedPrefectures: Set<String> = emptySet()
     private var conditionDraft = EventConditionFilter()
+    private var tagQuery = ""
 
     private var tags: List<Tag> = emptyList()
     private var paging = EventListPaging()
@@ -161,6 +168,11 @@ class EventListViewModel(private val repository: EventRepository, private val cl
 
     override fun onConditionSheetDismiss() {
         _uiState.update { it.copy(conditionSheet = null) }
+    }
+
+    override fun onTagQueryChange(text: String) {
+        tagQuery = text
+        publishConditionSheet()
     }
 
     override fun onTagToggle(tagId: String) {
@@ -317,7 +329,17 @@ class EventListViewModel(private val repository: EventRepository, private val cl
     }
 
     private fun publishConditionSheet() {
-        _uiState.update { it.copy(conditionSheet = ConditionSheetUiState(tags = tags, draft = conditionDraft)) }
+        val frequent = frequentTags(paging.events)
+        val frequentIds = frequent.mapTo(HashSet()) { it.id }
+        val sheet = ConditionSheetUiState(
+            tagQuery = tagQuery,
+            tagSuggestions = searchTags(tags, tagQuery, conditionDraft.tagIds, tagNameNormalizer),
+            otherSelectedTags = tags.filter { it.id in conditionDraft.tagIds && it.id !in frequentIds },
+            frequentTags = frequent,
+            hasTags = tags.isNotEmpty(),
+            draft = conditionDraft,
+        )
+        _uiState.update { it.copy(conditionSheet = sheet) }
     }
 
     // 地域のツリーを、開いている地方・都道府県の配下だけを含む行の並びにする

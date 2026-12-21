@@ -1,8 +1,11 @@
 package org.natuportal.natueve.ui.eventlist
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
@@ -68,4 +71,10 @@ internal fun LocalDate.monthDayText(): String = "${month.number}/$day"
 internal fun LocalDate.weekdayText(): String {
     val weekdays = stringArrayResource(R.array.weekdays_short)
     return stringResource(R.string.event_card_weekday, weekdays[dayOfWeek.isoDayNumber - 1])
+}
+
+/** 入力欄の placeholder。文字が大きいときも 1 行に収め、はみ出す分は「…」にする。 */
+@Composable
+internal fun SingleLinePlaceholder(text: String, modifier: Modifier = Modifier) {
+    Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
 }

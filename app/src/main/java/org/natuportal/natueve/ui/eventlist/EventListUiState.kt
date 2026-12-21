@@ -100,4 +100,16 @@ enum class RegionRowKind { REGION, PREFECTURE, CITY }
 
 /** 「絞り込み」シートの状態。選んだものは「絞り込み」を押すまで一覧に使わない。 */
 @Immutable
-data class ConditionSheetUiState(val tags: List<Tag>, val draft: EventConditionFilter)
+data class ConditionSheetUiState(
+    /** タグの検索欄に入力中の文字列。 */
+    val tagQuery: String,
+    /** タグの検索の候補。 */
+    val tagSuggestions: List<Tag>,
+    /** 選んだタグのうち、よく使うタグに無いもの（外せるように出す）。 */
+    val otherSelectedTags: List<Tag>,
+    /** よく使うタグ（表示中のイベントに多く付いている順）。 */
+    val frequentTags: List<Tag>,
+    /** タグの一覧を読み込めているか。 */
+    val hasTags: Boolean,
+    val draft: EventConditionFilter,
+)
