@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <lint>
-    <!-- Versions are managed intentionally in gradle/libs.versions.toml -->
+    <!-- バージョンは gradle/libs.versions.toml で意図して管理しているので、更新の通知は情報扱いにする -->
     <issue id="AndroidGradlePluginVersion" severity="informational" />
     <issue id="GradleDependency" severity="informational" />
     <issue id="NewerVersionAvailable" severity="informational" />
     <issue id="OldTargetApi" severity="informational" />
 
-    <!-- Treat security, backup, and runtime safety warnings as errors -->
+    <!-- セキュリティ・バックアップ・実行時の安全に関わる警告はエラーにする -->
     <issue id="AllowBackup" severity="error" />
     <issue id="HardcodedDebugMode" severity="error" />
     <issue id="NewApi" severity="error" />
