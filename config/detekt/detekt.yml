@@ -10,6 +10,9 @@ style:
         reason: ':domain must be pure Kotlin and must not depend on Java APIs.'
       - value: 'javax.*'
         reason: ':domain must be pure Kotlin and must not depend on Java APIs.'
+  MagicNumber:
+    ignoreAnnotated:
+      - 'Preview'
   UnusedPrivateMember:
     ignoreAnnotated:
       - 'Preview'
