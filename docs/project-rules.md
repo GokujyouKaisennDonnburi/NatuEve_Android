@@ -23,12 +23,16 @@
 | 日時 | kotlinx-datetime |
 | 認証 | Supabase Auth |
 
+理由: SDK・ビルドは [ADR-0008](./adr/0008-dependency-management.md)、画面遷移は [ADR-0002](./adr/0002-navigation3.md)、通信は [ADR-0003](./adr/0003-ktor-kotlinx-serialization.md)、DI は [ADR-0004](./adr/0004-koin.md)。
+
 ## 依存関係
 
 - BOM があるもの（Compose など）は BOM、それ以外は Version Catalog（`gradle/libs.versions.toml`）で管理する
 - `build.gradle.kts` にバージョンを直接書かない
 - alpha / beta / RC は使わない
 - バージョンは記憶で決めず、公式情報で最新の安定版と互換性を確かめてから決める
+
+理由: [ADR-0008](./adr/0008-dependency-management.md)
 
 ## モジュール構成
 
@@ -37,10 +41,14 @@
 - 依存は内側（ビジネスロジック）に向ける
 - モジュールは必要最小限にする。増やすときは計画担当に相談する
 
+理由: [ADR-0001](./adr/0001-module-structure.md)
+
 ## API
 
 - Web と同じ既存の NatuEve_API を使う。API 側は変更しない
 - Kotlin の型は NatuEve_API の `api/swagger.yaml`（Swagger 2.0）から自動で生成し、手書きしない。生成物を手で編集しない
+
+理由: [ADR-0005](./adr/0005-api-types-from-swagger.md)
 
 ## 環境と秘密情報
 
@@ -57,11 +65,15 @@
 - **service_role キー、署名鍵、NatuEve_API 側のシークレットは、アプリにも Git にも入れない**
 - `local.properties` をコミットしない。キーを Issue・PR・チャットに貼らない
 
+理由: [ADR-0006](./adr/0006-flavors-and-public-keys.md)
+
 ## CRITICAL: 座標の保護
 
 - 希少種・外来種の座標の保護は API サーバーの責務
 - **アプリ側で座標をぼかす処理や公開判定を実装しない**
 - **生の座標をログや端末内の保存領域に残さない**（通信の本文をログに出さない、バックアップを無効にする）
+
+理由: [ADR-0003](./adr/0003-ktor-kotlinx-serialization.md)（本文をログに出さない）、[ADR-0009](./adr/0009-no-backup-or-transfer.md)（バックアップと端末間移行）
 
 ## 品質
 
@@ -70,13 +82,15 @@
 - GitHub Actions: PR で静的解析、テスト、stg debug のビルドを回す
 - edge-to-edge と文字サイズの拡大に対応できるテーマにする
 
+理由: 静的解析は [ADR-0007](./adr/0007-static-analysis.md)
+
 ## ドキュメント
 
 | 場所 | 内容 |
 |---|---|
 | `README.md` | 必要な環境、セットアップ手順、コマンド |
 | `CLAUDE.md` / `AGENTS.md` | モジュールの境界、依存のルール、禁止事項（AI 向け） |
-| `docs/adr/` | 技術選定とモジュール構成の理由（NatuEve_API の ADR の書式に合わせる） |
+| [`docs/adr/`](./adr/README.md) | 技術選定とモジュール構成の理由（NatuEve_API の ADR の書式に合わせる） |
 | `docs/project-rules.md` | この文書。前提とルール |
 | `docs/development-workflow.md` | ビルドの種類と AI との分担 |
 | `docs/orca-guide.md` | Orca の使い方 |
