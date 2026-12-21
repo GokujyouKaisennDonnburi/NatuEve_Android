@@ -44,6 +44,16 @@
   - medium で質問の質が落ちたり、やり直しが増えたりしたら、計画担当が high に戻す
 - Free のモデルは時期によって入れ替わる。計画担当は起動の直前に `orca agent models` で確かめ、DeepSeek の Free が無ければ人に確認する
 - opencode でモデルを指定するときは、先に worktree を作ってから起動する（`--worktree new-child` と `--model` は一緒に使えない）
+
+### opencode を起動するときの準備
+
+1. worktree を作る（`orca worktree create --name issue-<番号> --repo path:E:/cording/NatuEve_Android --base-branch main --branch issue/<番号> --issue <番号> --parent-worktree path:E:/cording/NatuEve_Android`）
+2. worktree の直下に `opencode.json` を置く。中身は `{"default_agent":"build"}`
+   - 人のグローバル設定は `default_agent: plan`（読むだけのモード）なので、置かないとワーカーがファイルを変更できない
+   - `opencode.json` は `.git/info/exclude` で Git から外してある（コミットしない）
+3. spec に「Web 検索を使わない。調べたいことは計画担当に質問する」と書き、必要な事実（バージョンなど）は spec に書いておく
+   - opencode は Web 検索のたびに人の承認待ちになり、Orca のメッセージでは解除できない
+4. `--worktree path:<worktree の場所> --agent opencode --model <モデル> --effort <レベル>` で起動する
 - Free のモデルは入力が学習に使われることがある。秘密情報を扱う作業は AI に渡さない（人の作業の Issue にする）
 - 選べるモデルと思考レベルの一覧は `orca agent models` で見られる。思考レベルは `--effort`（none / minimal / low / medium / high / xhigh / max）
 
@@ -52,7 +62,7 @@
 | 役割 | 担当 | 起動の指定 |
 |---|---|---|
 | 難度「高」の Issue の実装 | Claude Opus | `--agent claude --model claude-opus-5-5 --effort medium` |
-| PR のレビュー | Claude Opus | `--agent claude --model claude-opus-5-5 --effort medium` |
+| PR のレビュー | Claude Opus（小さな PR は計画担当だけ。[contributing.md](./contributing.md#レビューとマージ)） | `--agent claude --model claude-opus-5-5 --effort medium` |
 | 実装判断の相談役 | Claude Opus | `--agent claude --model claude-opus-5-5 --effort high` |
 
 #### PR のレビュー
@@ -90,6 +100,7 @@ orca worktree rm --worktree path:C:/Users/tamago/orca/workspaces/NatuEve_Android
 - 未コミットの変更があると止まる。その場合は中身を確かめてから判断する（`--force` は内容を捨てるので、人に確認してから使う）
 - worktree の中の AI の Chat も一緒に止まる。続けて使う予定があるときは消さない
 - マージせずに閉じた Issue の worktree は、人に確認してから消す
+- `Filename too long` で消せないときは、ビルドの出力のパスが長すぎるのが原因。`git worktree prune` のあと、空のフォルダを `robocopy <空のフォルダ> <worktree> /MIR` でミラーして中身を消し、フォルダを削除する
 
 ## 計画担当が使うコマンド（参考）
 
