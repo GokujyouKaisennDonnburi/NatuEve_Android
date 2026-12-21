@@ -48,8 +48,9 @@
 
 - Web と同じ既存の NatuEve_API を使う。API 側は変更しない
 - Kotlin の型は NatuEve_API の `api/swagger.yaml`（Swagger 2.0）から自動で生成し、手書きしない。生成物を手で編集しない
+- 地域（地方・都道府県・市区町村）のデータは Web の `src/constants/regions.ts` をコミット SHA を固定して取り込み、ビルドで Kotlin のコードに生成する。手で書き写さない
 
-理由: [ADR-0005](./adr/0005-api-types-from-swagger.md)
+理由: [ADR-0005](./adr/0005-api-types-from-swagger.md)、地域のデータは [ADR-0012](./adr/0012-region-data-from-web.md)
 
 ## 環境と秘密情報
 
@@ -73,8 +74,9 @@
 - 希少種・外来種の座標の保護は API サーバーの責務
 - **アプリ側で座標をぼかす処理や公開判定を実装しない**
 - **生の座標をログや端末内の保存領域に残さない**（通信の本文をログに出さない、バックアップを無効にする）
+- 画像（イベントの写真など）は端末のストレージにキャッシュしない。写真の EXIF に位置情報が残っている可能性があるため（メモリキャッシュだけにする）
 
-理由: [ADR-0003](./adr/0003-ktor-kotlinx-serialization.md)（本文をログに出さない）、[ADR-0009](./adr/0009-no-backup-or-transfer.md)（バックアップと端末間移行）
+理由: [ADR-0003](./adr/0003-ktor-kotlinx-serialization.md)（本文をログに出さない）、[ADR-0009](./adr/0009-no-backup-or-transfer.md)（バックアップと端末間移行）、[ADR-0011](./adr/0011-image-loading-coil.md)（画像のキャッシュ）
 
 ## 品質
 
