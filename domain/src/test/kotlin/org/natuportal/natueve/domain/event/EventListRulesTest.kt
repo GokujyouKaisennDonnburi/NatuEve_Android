@@ -87,4 +87,28 @@ class EventListRulesTest {
             .toggleTag("t1")
         assertEquals(EventConditionFilter(statuses = setOf(EventStatusFilter.UPCOMING)), filter)
     }
+
+    @Test
+    fun `タグの検索は正規化した名前の部分一致で、選んだタグと空の入力は候補にしない`() {
+        val tags = listOf(Tag("t1", "Firefly"), Tag("t2", "ホタル観察"), Tag("t3", "外来生物"))
+        val normalizer = TagNameNormalizer { it.lowercase() }
+
+        assertEquals(listOf(Tag("t1", "Firefly")), searchTags(tags, " FIRE ", emptySet(), normalizer))
+        assertEquals(listOf(Tag("t2", "ホタル観察")), searchTags(tags, "ホタル", emptySet(), normalizer))
+        assertEquals(emptyList(), searchTags(tags, "ホタル", setOf("t2"), normalizer))
+        assertEquals(emptyList(), searchTags(tags, "  ", emptySet(), normalizer))
+    }
+
+    @Test
+    fun `よく使うタグは付いている数の多い順、同じ数なら先に出た順`() {
+        val a = Tag("a", "A")
+        val b = Tag("b", "B")
+        val c = Tag("c", "C")
+        val events = listOf(
+            testEvent("1").copy(tags = listOf(a, b)),
+            testEvent("2").copy(tags = listOf(c, b)),
+            testEvent("3").copy(tags = listOf(c)),
+        )
+        assertEquals(listOf(b, c, a), frequentTags(events))
+    }
 }
