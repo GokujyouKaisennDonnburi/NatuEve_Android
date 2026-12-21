@@ -125,6 +125,32 @@ class EventListViewModelTest {
     }
 
     @Test
+    fun `続きの読み込み中に更新して失敗しても、続きを読み込める`() = runTest(dispatcher) {
+        repository.pages += page(ids = (1..20).map { "e$it" }, totalCount = 30)
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        // 続きの読み込みを止めたまま、更新する
+        val slow = CompletableDeferred<EventPage>()
+        repository.deferred = slow
+        viewModel.onLoadMore()
+        assertEquals(LoadMoreState.Loading, viewModel.uiState.value.loadMore)
+
+        repository.deferred = null
+        repository.failures += EventFetchError.NETWORK
+        viewModel.onRefresh()
+        advanceUntilIdle()
+        assertEquals(EventFetchError.NETWORK, viewModel.uiState.value.refreshError)
+        assertEquals(LoadMoreState.Idle, viewModel.uiState.value.loadMore)
+
+        repository.pages += page(ids = (21..30).map { "e$it" }, totalCount = 30)
+        viewModel.onLoadMore()
+        advanceUntilIdle()
+        assertEquals(30, viewModel.uiState.value.events().size)
+        assertEquals(20, repository.requests.last().offset)
+    }
+
+    @Test
     fun `引っぱって更新に失敗したら一覧は残して知らせる`() = runTest(dispatcher) {
         repository.pages += page(ids = listOf("e1"), totalCount = 1)
         repository.failures += null

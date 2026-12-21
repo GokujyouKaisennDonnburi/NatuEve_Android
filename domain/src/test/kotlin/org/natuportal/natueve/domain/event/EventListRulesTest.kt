@@ -111,4 +111,16 @@ class EventListRulesTest {
         )
         assertEquals(listOf(b, c, a), frequentTags(events))
     }
+
+    @Test
+    fun `APIが0件のページを返したらtotalCountが残っていても続きなしにする`() {
+        val first = EventListPaging.first(
+            EventPage(events = listOf(testEvent("a"), testEvent("b")), totalCount = 5, fetchedCount = 2),
+        )
+        assertTrue(first.hasMore)
+
+        val empty = first.append(EventPage(events = emptyList(), totalCount = 5, fetchedCount = 0))
+        assertEquals(2, empty.nextOffset)
+        assertFalse(empty.hasMore)
+    }
 }
