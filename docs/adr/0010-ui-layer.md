@@ -34,7 +34,7 @@ Android 公式のアーキテクチャガイド（UI 層・ドメイン層・デ
 8. **ライブラリの選び方**: 同じ目的なら、iOS でも使えるもの（Kotlin Multiplatform 対応）を優先する。
 9. **KMP には今は移行しない**: iOS 版を作ると決まってから移行する。
 10. **Koin**: ViewModel は Koin のモジュールで `viewModel { }` で登録し、画面では `koinViewModel()` で受け取る。
-11. **Navigation 3**: `NavDisplay` の `entryDecorators` に `rememberViewModelStoreNavEntryDecorator()`（`lifecycle-viewmodel-navigation3`）を入れ、画面（entry）ごとに ViewModel を持たせる。entry がバックスタックから外れたら、その ViewModel は破棄される。
+11. **Navigation 3**: `NavDisplay` に `entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator())` をこの順で入れ（`entryDecorators` を指定すると既定のデコレーターが置き換わるため、`rememberSaveableStateHolderNavEntryDecorator()` も明示する）、画面（entry）ごとに ViewModel を持たせる。`rememberViewModelStoreNavEntryDecorator()` は `lifecycle-viewmodel-navigation3` にある。entry がバックスタックから外れたら、その ViewModel は破棄される。
 
 追加した依存（`:app`）:
 
@@ -54,7 +54,7 @@ Koin の ViewModel 対応は、既存の `koin-androidx-compose`（Koin BOM 4.2.
 - **ルールを `:domain` に置く**: `:domain` は純粋な Kotlin なので、Android の端末やエミュレータ無しで単体テストできる。iOS 版を作るときにも、ルールをそのまま使い回せる（KMP の場合）か、少なくとも仕様の正本になる（Swift の場合）。
 - **ViewModel から `:data` を直接使わない**: 通信の方式や API の型が変わっても、ViewModel と画面に影響しない。テストでは Repository インターフェースの偽物を渡せる。
 - **Android 固有の機能をインターフェースで隠す**: `:domain` の純粋さを保ち、iOS では同じインターフェースを iOS 側で実装すればよい。
-- **KMP 対応のライブラリを優先する**: iOS で KMP を選んだときに、ライブラリを入れ替えずに済む。今使っている Ktor、kotlinx.serialization、kotlinx-coroutines、kotlinx-datetime、Koin、supabase-kt、androidx.lifecycle（ViewModel）、Navigation 3 はどれも KMP に対応している。
+- **KMP 対応のライブラリを優先する**: iOS で KMP を選んだときに、ライブラリを入れ替えずに済む。今使っている Ktor、kotlinx.serialization、kotlinx-coroutines、kotlinx-datetime、Koin、supabase-kt、androidx.lifecycle（ViewModel）、`navigation3-runtime`、`lifecycle-viewmodel-navigation3` は KMP に対応している。ただし androidx の `navigation3-ui`（`NavDisplay`）は Android 向けだけ（他のプラットフォームはスタブ）なので、iOS で UI まで共通にするなら JetBrains の Compose Multiplatform 版が別に要る。
 - **KMP に今は移行しない**: iOS 版を作るか、作るなら KMP か Swift かがまだ決まっていない。今 KMP の構成（`kotlin("multiplatform")`、`commonMain` など）にすると、ビルド設定が複雑になり、使わないかもしれない iOS のために手間を払うことになる。`:domain` を純粋な Kotlin に保っておけば、後から KMP のモジュールに変えるのは大きな作業にならない。
 - **Koin の `viewModel { }` / `koinViewModel()`**: DI は Koin に決まっている（ADR-0004）。追加のライブラリ無しで ViewModel を注入できる。
 - **Navigation 3 で entry ごとに ViewModel を持たせる**: Navigation 3 の既定では、ViewModel は Activity に紐づき、画面を閉じても残る。entry ごとにすると、画面を閉じたときに状態とコルーチンが片付き、同じ画面を開き直したときに古い状態が残らない。
@@ -78,7 +78,7 @@ Koin の ViewModel 対応は、既存の `koin-androidx-compose`（Koin BOM 4.2.
 ### トレードオフ・制約
 - 小さな画面でも Screen / ViewModel / UiState の 3 ファイルを作るので、ファイル数が増える。
 - Koin は実行時に依存を解決するので、ViewModel の登録漏れは画面を開いたときに分かる（ADR-0004 と同じ）。
-- `NavDisplay` に `rememberViewModelStoreNavEntryDecorator()` を入れ忘れると、ViewModel が Activity に紐づいて画面を閉じても残る。画面を作る Issue で入れる。
+- `NavDisplay` に `rememberViewModelStoreNavEntryDecorator()` を入れ忘れると、ViewModel が Activity に紐づいて画面を閉じても残る。`entryDecorators` を指定したときに `rememberSaveableStateHolderNavEntryDecorator()` を入れ忘れると、entry の `rememberSaveable` の状態が保存されない。画面を作る Issue で 2 つとも決定 11 の順で入れる。
 - KMP に移行するときは、そのときに改めてモジュール構成とビルド設定を見直す ADR を書く。
 
 ## 検討した代替案

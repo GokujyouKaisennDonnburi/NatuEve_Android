@@ -26,7 +26,7 @@
 - Android 固有の機能（位置情報、カメラ、ファイル、端末内保存など）は `:domain` にインターフェース、実装は `:app` か `:data`。
 - ライブラリは iOS でも使えるもの（KMP 対応）を優先する。KMP への移行は iOS をやると決まってからで、今はしない。
 - Koin: ViewModel は `viewModel { }` で登録し、画面で `koinViewModel()` で受け取る。
-- Navigation 3: `NavDisplay` に `rememberViewModelStoreNavEntryDecorator()` を入れ、画面（entry）ごとに ViewModel を持たせる。閉じたら破棄される。
+- Navigation 3: `NavDisplay` に `entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator())` をこの順で入れる（`entryDecorators` を指定すると既定が置き換わるため）。画面（entry）ごとに ViewModel を持ち、閉じたら破棄される。
 
 ## 依存のルール
 
