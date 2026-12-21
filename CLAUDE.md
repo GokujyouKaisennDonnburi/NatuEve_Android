@@ -27,7 +27,7 @@
 
 - **座標の保護（CRITICAL）**: 希少種・外来種の座標の保護は API サーバーの責務。アプリ側で座標をぼかす処理や公開判定を実装しない。生の座標をログや端末内の保存領域に残さない。Ktor の Logging プラグインを入れない。`allowBackup=false` と `dataExtractionRules` を外さない。
 - **秘密情報**: service_role キー、署名鍵、NatuEve_API 側のシークレットをアプリにも Git にも入れない。`local.properties` をコミットしない。キーを Issue・PR・チャットに貼らない。
-- **生成物を手で編集しない**: API の型は `api/swagger.yaml` から自動生成する（`data/build/generated/`）。`api/swagger.yaml` も手で編集せず、`./gradlew updateApiSpec -Pref=<40 桁の SHA>` で取り込む。
+- **生成物を手で編集しない**: API の型は `api/swagger.yaml` から自動生成する（`data/build/generated/`）。`api/swagger.yaml` も手で編集せず、`./gradlew updateApiSpec -Pref=<40 桁のコミット SHA かブランチ名>` で取り込む（ブランチ名は SHA に解決される）。
 - NatuEve_Web_Frontend・NatuEve_API は読み取りのみ。変更しない。
 - Navigation 2 は使わない（Navigation 3 を使う）。
 

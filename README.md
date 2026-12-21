@@ -43,7 +43,7 @@ Windows では `./gradlew` を `.\gradlew.bat` に読み替える。ここに載
 | CI と同じ内容を実行 | `./gradlew ktlintCheck detekt lintStgDebug :domain:test :data:testDebugUnitTest :app:testStgDebugUnitTest assembleStgDebug` |
 | 単体テストだけ | `./gradlew :domain:test :data:testDebugUnitTest :app:testStgDebugUnitTest` |
 | `:domain` の依存に Android が無いことを確かめる | `./gradlew :domain:dependencies --configuration runtimeClasspath` |
-| API の swagger を取り直す | `./gradlew updateApiSpec -Pref=<40 桁のコミット SHA>` |
+| API の swagger を取り直す | `./gradlew updateApiSpec -Pref=<40 桁のコミット SHA かブランチ名>` |
 
 - APK は `app/build/outputs/apk/<flavor>/<buildType>/` に出る。
 - API の型は `:data` のビルドで自動生成される（`data/build/generated/`）。手で編集しない。

@@ -12,7 +12,7 @@ Web と同じ既存の NatuEve_API を使い、API 側は変更しない。リ�
 
 NatuEve_API の `api/swagger.yaml` を、**コミット SHA を固定して**リポジトリの `api/` に取り込み（取得元は `api/SOURCE.md`）、OpenAPI Generator 7.28.0（`kotlin` ジェネレーター、kotlinx_serialization）でモデルだけを `:data/build/generated/` に生成する。生成物は Git に入れず、手で編集しない。
 
-- **ビルド時にネットを使わない。** 取り込みは `./gradlew updateApiSpec -Pref=<SHA かブランチ>` を明示的に実行したときだけ。
+- **ビルド時にネットを使わない。** 取り込みは `./gradlew updateApiSpec -Pref=<40 桁のコミット SHA かブランチ名>` を明示的に実行したときだけ（ブランチ名は SHA に解決される）。
 - **接頭辞の除去は `build/` のコピーで行う。** `prepareApiSpec` が接頭辞を取り除いたコピーを `build/` に作り、それを入力にする。`api/swagger.yaml` 自体は加工しない。
 - **`type: number` は `kotlin.Double` にする。**
 - **短い SHA は受け付けない。** `updateApiSpec` は、40 桁の 16 進数を SHA、7〜39 桁の 16 進数（短い SHA）をエラー、それ以外をブランチ名として扱う。
