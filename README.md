@@ -44,9 +44,11 @@ Windows では `./gradlew` を `.\gradlew.bat` に読み替える。ここに載
 | 単体テストだけ | `./gradlew :domain:test :data:testDebugUnitTest :app:testStgDebugUnitTest` |
 | `:domain` の依存に Android が無いことを確かめる | `./gradlew :domain:dependencies --configuration runtimeClasspath` |
 | API の swagger を取り直す | `./gradlew updateApiSpec -Pref=<40 桁のコミット SHA かブランチ名>` |
+| 地域のデータ（Web の regions.ts）を取り直す | `./gradlew :domain:updateRegionData -Pref=<40 桁のコミット SHA かブランチ名>` |
 
 - APK は `app/build/outputs/apk/<flavor>/<buildType>/` に出る。
 - API の型は `:data` のビルドで自動生成される（`data/build/generated/`）。手で編集しない。
+- 地域のデータは `:domain` のビルドで `regions/regions.ts` から自動生成される（`domain/build/generated/regions/`）。手で編集しない。
 - stg と prod は applicationId が違い、同じ端末に両方入れられる（[development-workflow.md](docs/development-workflow.md)）。
 
 ## ドキュメント

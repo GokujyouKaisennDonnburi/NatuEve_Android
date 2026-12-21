@@ -157,6 +157,12 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
+    // 画像の読み込み（イベントの写真・主催者のアバター）。ディスクキャッシュは使わない。理由は ADR-0011
+    implementation(platform(libs.coil.bom))
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.ktor3)
+    implementation(platform(libs.ktor.bom))
+
     // ViewModel の単体テスト用
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

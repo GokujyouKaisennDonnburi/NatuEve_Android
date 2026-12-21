@@ -26,3 +26,5 @@
 | [0008](./0008-dependency-management.md) | 依存は BOM と Version Catalog で管理し、安定版だけを使う | Accepted |
 | [0009](./0009-no-backup-or-transfer.md) | バックアップと端末間移行でデータを持ち出さない | Accepted |
 | [0010](./0010-ui-layer.md) | UI 層は ViewModel と UiState の単方向データフローにし、ルールは domain に置く | Accepted |
+| [0011](./0011-image-loading-coil.md) | 画像の読み込みに Coil 3 を使い、ディスクにはキャッシュしない | Accepted |
+| [0012](./0012-region-data-from-web.md) | 地域のデータを Web の regions.ts から取り込み、Kotlin のコードに生成する | Accepted |

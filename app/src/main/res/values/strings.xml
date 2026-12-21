@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- イベント一覧（文言は Web の /event-list に合わせる） -->
+    <string name="event_list_title">イベントを探す</string>
+    <string name="event_list_search_placeholder">キーワードで探す</string>
+    <string name="event_list_search">検索</string>
+    <string name="event_list_region">地域</string>
+    <string name="event_list_region_single">地域：%1$s</string>
+    <string name="event_list_region_count">地域（%1$d）</string>
+    <string name="event_list_has_report">活動レポートあり</string>
+    <string name="event_list_condition">絞り込み</string>
+    <string name="event_list_condition_single">絞り込み：%1$s</string>
+    <string name="event_list_condition_count">絞り込み（%1$d）</string>
+    <string name="event_list_sort">並び替え</string>
+    <string name="event_list_sort_event_date">開催日が近い順</string>
+    <string name="event_list_sort_created_at">投稿が新しい順</string>
+    <string name="event_list_count">%1$d 件のイベント</string>
+    <string name="event_list_empty">表示するイベントがありません。</string>
+    <string name="event_list_retry">再試行</string>
+    <string name="event_list_loading">イベントを読み込み中…</string>
+    <string name="event_list_end">すべてのイベントを表示しました</string>
+    <string name="event_list_error_network">通信できませんでした。電波の状態を確かめてください。</string>
+    <string name="event_list_error_rate_limited">アクセスが集中しています。しばらく待ってからもう一度お試しください。</string>
+    <string name="event_list_error_server">イベント一覧の取得に失敗しました。</string>
+
+    <!-- イベントカード -->
+    <string name="event_card_host_default">名無しのゲンゴロウ</string>
+    <string name="event_card_no_image">写真なし</string>
+    <string name="event_card_more_tags">+%1$d</string>
+    <string name="event_card_weekday">（%1$s）</string>
+    <string name="event_status_open">受付中</string>
+    <string name="event_status_few_left">期限間近</string>
+    <string name="event_status_ended_registration">受付終了</string>
+    <string name="event_status_ongoing">開催中</string>
+    <string name="event_status_closed">開催終了</string>
+    <string name="event_status_has_report">活動レポートあり</string>
+    <string-array name="weekdays_short">
+        <item>月</item>
+        <item>火</item>
+        <item>水</item>
+        <item>木</item>
+        <item>金</item>
+        <item>土</item>
+        <item>日</item>
+    </string-array>
+
+    <!-- 絞り込みのシート -->
+    <string name="filter_sheet_clear">クリア</string>
+    <string name="filter_sheet_apply">絞り込み</string>
+    <string name="filter_tags">タグ</string>
+    <string name="filter_tags_empty">タグを読み込めませんでした。</string>
+    <string name="filter_tags_search_placeholder">タグを検索（例: 双眼鏡）</string>
+    <string name="filter_tags_no_match">一致するタグがありません。</string>
+    <string name="filter_tags_frequent">よく使うタグ</string>
+    <string name="filter_status">開催状況</string>
+    <string name="filter_status_upcoming">開催前</string>
+    <string name="filter_status_ongoing">開催中</string>
+    <string name="filter_status_ended">開催終了</string>
+    <string name="filter_region_expand">%1$s を開く</string>
+    <string name="filter_region_collapse">%1$s を閉じる</string>
+    <string name="filter_region_area">%1$s（地方）</string>
+</resources>
