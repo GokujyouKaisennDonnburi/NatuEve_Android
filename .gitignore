@@ -1,27 +1,27 @@
-# Gradle
+# Gradle のビルド出力
 .gradle/
 build/
 **/build/
 !gradle/wrapper/gradle-wrapper.jar
 
-# Local configuration (contains SDK path and API keys)
+# 手元の設定（SDK の場所と API キーが入る）
 local.properties
 
-# Android Studio / IntelliJ IDEA personal settings
+# Android Studio / IntelliJ IDEA の個人設定
 .idea/
 *.iml
 .kotlin/
 
-# Keystores and signing
+# キーストアと署名鍵
 *.jks
 *.keystore
 
-# Captures and logs
+# キャプチャとログ
 captures/
 .externalNativeBuild/
 .cxx/
 *.log
 
-# OS files
+# OS が作るファイル
 .DS_Store
 Thumbs.db

@@ -1,1 +1,1 @@
-# Project-specific ProGuard / R8 rules.
+# このプロジェクト固有の ProGuard / R8 ルール。
