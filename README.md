@@ -57,5 +57,6 @@ Windows では `./gradlew` を `.\gradlew.bat` に読み替える。ここに載
 | [docs/development-workflow.md](docs/development-workflow.md) | ビルドの種類（flavor × build type）と AI との分担 |
 | [docs/orca-guide.md](docs/orca-guide.md) | Orca の使い方 |
 | [docs/contributing.md](docs/contributing.md) | ブランチ・コミット・PR・マージの規約 |
+| [docs/github-settings.md](docs/github-settings.md) | GitHub に登録するキーと環境変数 |
 | [docs/adr/](docs/adr/README.md) | 技術選定とモジュール構成の理由（ADR） |
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | AI 向けの要点（モジュールの境界、依存のルール、禁止事項） |

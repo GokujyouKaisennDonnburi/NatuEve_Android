@@ -95,6 +95,7 @@
 | `docs/development-workflow.md` | ビルドの種類と AI との分担 |
 | `docs/orca-guide.md` | Orca の使い方 |
 | `docs/contributing.md` | コミット・ブランチ・PR・マージの規約 |
+| `docs/github-settings.md` | GitHub に登録するキーと環境変数 |
 
 ## 進め方
 
