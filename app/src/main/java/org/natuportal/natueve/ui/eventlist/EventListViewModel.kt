@@ -254,7 +254,11 @@ class EventListViewModel(
                     totalCount = 0,
                 )
 
-                FirstPageMode.REFRESH -> it.copy(isRefreshing = true)
+                // 続きの読み込みを取り消したので、Loading のまま残さない（更新に失敗しても続きを読めるように）
+                FirstPageMode.REFRESH -> it.copy(
+                    isRefreshing = true,
+                    loadMore = if (paging.hasMore) LoadMoreState.Idle else LoadMoreState.End,
+                )
             }
         }
         if (mode == FirstPageMode.INITIAL) paging = EventListPaging()
