@@ -33,6 +33,9 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
@@ -156,7 +159,8 @@ internal fun BackToSearchButton(
                 .dropShadow(
                     CircleShape,
                     Shadow(radius = 20.dp, color = colors.backToSearchShadow, offset = DpOffset(0.dp, 8.dp)),
-                ),
+                )
+                .semantics { role = Role.Button },
             shape = CircleShape,
             color = colors.backToSearch.container,
             contentColor = colors.backToSearch.content,

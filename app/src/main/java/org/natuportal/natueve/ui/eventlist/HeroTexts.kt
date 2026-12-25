@@ -40,44 +40,47 @@ internal fun HeroTexts(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.natuEveColors.hero
-    AllSlides(
-        active = slide,
-        modifier = modifier.padding(horizontal = if (layout.isCompact) 16.dp else 24.dp),
-    ) { item ->
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            val eyebrow = stringResource(item.eyebrow)
-            val position = stringResource(
-                R.string.hero_slide_position,
-                eyebrow,
-                item.ordinal + 1,
-                HeroSlide.entries.size,
-            )
+    val position = stringResource(
+        R.string.hero_slide_position,
+        stringResource(slide.eyebrow),
+        slide.ordinal + 1,
+        HeroSlide.entries.size,
+    )
+    Column(modifier = modifier.padding(horizontal = if (layout.isCompact) 16.dp else 24.dp)) {
+        AllSlides(
+            active = slide,
+            // 切り替えても置いたままの部品に付け、文だけを変える。スライドごとの部品に付けると、変わったことが伝わらない
+            modifier = Modifier.clearAndSetSemantics {
+                contentDescription = position
+                // 自動で切り替わらないときだけ、切り替わったことを読み上げる（Web と同じ）
+                if (announcesChange) liveRegion = LiveRegionMode.Polite
+            },
+        ) { item ->
             OutlinedText(
-                text = eyebrow,
+                text = stringResource(item.eyebrow),
                 style = NatuEveTextStyles.heroEyebrow,
                 color = item.eyebrowColor(colors),
-                modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = position
-                    // 自動で切り替わらないときだけ、切り替わったことを読み上げる（Web と同じ）
-                    if (announcesChange) liveRegion = LiveRegionMode.Polite
-                },
             )
-            OutlinedText(
-                text = stringResource(item.title),
-                style = heroTitleStyle(layout),
-                color = colors.title,
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .semantics(mergeDescendants = true) { heading() },
-            )
-            OutlinedText(
-                text = stringResource(item.description),
-                style = heroDescriptionStyle(layout),
-                color = colors.description,
-                modifier = Modifier
-                    .padding(top = if (layout.isCompact) 2.dp else 4.dp)
-                    .widthIn(max = 760.dp),
-            )
+        }
+        AllSlides(active = slide) { item ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                OutlinedText(
+                    text = stringResource(item.title),
+                    style = heroTitleStyle(layout),
+                    color = colors.title,
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .semantics(mergeDescendants = true) { heading() },
+                )
+                OutlinedText(
+                    text = stringResource(item.description),
+                    style = heroDescriptionStyle(layout),
+                    color = colors.description,
+                    modifier = Modifier
+                        .padding(top = if (layout.isCompact) 2.dp else 4.dp)
+                        .widthIn(max = 760.dp),
+                )
+            }
         }
     }
 }

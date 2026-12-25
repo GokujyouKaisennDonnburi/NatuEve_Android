@@ -104,7 +104,7 @@ internal fun EventListHero(
                 .align(Alignment.BottomCenter)
                 .padding(contentPadding)
                 // 見た目の白い帯（32dp）の下端が Web と同じ位置になるよう、押せる範囲の余り（8dp）を引く
-                .padding(bottom = if (layout.isDesktop) 30.dp else 34.dp),
+                .padding(bottom = layout.indicatorBottom),
         )
     }
 }
@@ -145,17 +145,22 @@ private fun HeroBackground(slide: HeroSlide, usesWideImage: Boolean, modifier: M
 // 下端の 12% をぼかす
 private const val FADE_START = 0.88f
 
+// 横長は Web だと 318。下の余白を Web より広げた 7dp を足している
 private val EventListLayout.heroMinHeight: Dp
     get() = when (shape) {
         ScreenShape.COMPACT -> 344.dp
         ScreenShape.MEDIUM -> 324.dp
-        ScreenShape.DESKTOP -> 318.dp
+        ScreenShape.DESKTOP -> 325.dp
     }
+
+private val EventListLayout.indicatorBottom: Dp
+    get() = if (isDesktop) 30.dp else 34.dp
 
 private val EventListLayout.heroPadding: PaddingValues
     get() = PaddingValues(
         top = if (isCompact) 18.dp else 20.dp,
-        bottom = if (isDesktop) 71.dp else 80.dp,
+        // 補助リンクとドットの押せる範囲（48dp）が重ならない広さ
+        bottom = indicatorBottom + 48.dp,
     )
 
 private val EventListLayout.heroLinksGap: Dp

@@ -47,7 +47,8 @@ internal fun SearchField(
     BasicTextField(
         value = text,
         onValueChange = onTextChange,
-        modifier = modifier.semantics { contentDescription = label },
+        // 入力した後も付けると、入力した文字の代わりに読まれてしまう
+        modifier = modifier.semantics { if (text.isEmpty()) contentDescription = label },
         textStyle = NatuEveTextStyles.searchField.copy(color = colors.searchText),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         singleLine = true,

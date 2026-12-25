@@ -108,7 +108,7 @@ private fun ArrowButton(
     // Surface は押せる範囲を 48dp 以上に広げる
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.semantics { role = Role.Button },
         shape = CircleShape,
         color = colors.container,
         contentColor = colors.content,
