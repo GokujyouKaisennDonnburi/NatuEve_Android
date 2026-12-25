@@ -36,7 +36,7 @@
 |---|---|---|
 | 普段 | Antigravity（Chat） | `--agent antigravity --model gemini-helium --effort medium` |
 | 交代 1 | opencode の DeepSeek Free | `--agent opencode --model opencode/deepseek-v4.1-flash-free --effort max`（重いときは `high`） |
-| 交代 2 | Claude Sonnet | `--agent claude --model claude-sonnet-5-5 --effort medium` |
+| 交代 2 | Claude Sonnet | `--agent claude --model claude-sonnet-5-6 --effort medium` |
 
 - Antigravity の思考レベルは普段 `medium`。指定しないと既定の `high` になるので、必ず指定する
   - やることが具体的に決まった小さな修正（レビュー指摘の反映など）は `low`
@@ -61,9 +61,9 @@
 
 | 役割 | 担当 | 起動の指定 |
 |---|---|---|
-| 難度「高」の Issue の実装 | Claude Opus | `--agent claude --model claude-opus-5-5 --effort medium` |
-| PR のレビュー | Claude Opus（小さな PR は計画担当だけ。[contributing.md](./contributing.md#レビューとマージ)） | `--agent claude --model claude-opus-5-5 --effort medium` |
-| 実装判断の相談役 | Claude Opus | `--agent claude --model claude-opus-5-5 --effort high` |
+| 難度「高」の Issue の実装 | Claude Opus | `--agent claude --model claude-opus-5-6 --effort medium` |
+| PR のレビュー | Claude Opus（小さな PR は計画担当だけ。[contributing.md](./contributing.md#レビューとマージ)） | `--agent claude --model claude-opus-5-6 --effort medium` |
+| 実装判断の相談役 | Claude Opus | `--agent claude --model claude-opus-5-6 --effort high` |
 
 #### PR のレビュー
 
