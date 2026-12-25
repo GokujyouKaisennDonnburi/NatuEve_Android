@@ -1,7 +1,9 @@
 package org.natuportal.natueve.ui.eventlist
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -12,72 +14,91 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.natuportal.natueve.R
 import org.natuportal.natueve.domain.event.EventDisplayStatus
+import org.natuportal.natueve.ui.theme.LabelColors
+import org.natuportal.natueve.ui.theme.NatuEveTextStyles
+import org.natuportal.natueve.ui.theme.natuEveColors
 
 // カードの写真の上に重ねるラベル（開催状況・活動レポートあり・タグ）
 
 @Composable
 internal fun StatusLabel(status: EventDisplayStatus, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val (container, content) = when (status) {
-        EventDisplayStatus.OPEN -> colors.primaryContainer to colors.onPrimaryContainer
+    val labels = MaterialTheme.natuEveColors.eventLabels
+    val colors = when (status) {
+        EventDisplayStatus.OPEN -> labels.open
 
-        EventDisplayStatus.FEW_LEFT -> colors.tertiaryContainer to colors.onTertiaryContainer
+        EventDisplayStatus.FEW_LEFT -> labels.fewLeft
 
-        EventDisplayStatus.ONGOING -> colors.secondaryContainer to colors.onSecondaryContainer
+        EventDisplayStatus.ONGOING -> labels.ongoing
 
-        // 受付終了と開催終了は「もう申し込めない」ことだけを伝えるので、控えめな同じ色にする（Web と同じ考え方）
-        EventDisplayStatus.ENDED_REGISTRATION,
-        EventDisplayStatus.CLOSED,
-        -> colors.surfaceContainerHighest to colors.onSurfaceVariant
+        // 受付終了と開催終了は「もう申し込めない」ことだけを伝えるので、控えめな同じ色にする（Web と同じ）
+        EventDisplayStatus.ENDED_REGISTRATION, EventDisplayStatus.CLOSED -> labels.ended
     }
-    Pill(text = status.text(), container = container, content = content, modifier = modifier)
+    LabelPill(text = status.text(), colors = colors, modifier = modifier, minHeight = 22.dp)
 }
 
 @Composable
 internal fun ReportLabel(modifier: Modifier = Modifier) {
-    Pill(
+    LabelPill(
         text = stringResource(R.string.event_status_has_report),
-        container = MaterialTheme.colorScheme.primary,
-        content = MaterialTheme.colorScheme.onPrimary,
+        colors = MaterialTheme.natuEveColors.eventLabels.report,
+        horizontalPadding = 8.dp,
         iconRes = R.drawable.ic_description,
         modifier = modifier,
     )
 }
 
 @Composable
-private fun Pill(text: String, container: Color, content: Color, modifier: Modifier = Modifier, iconRes: Int? = null) {
-    Surface(modifier = modifier, shape = CircleShape, color = container, contentColor = content) {
+private fun TagChip(text: String, modifier: Modifier = Modifier) {
+    LabelPill(
+        text = text,
+        colors = MaterialTheme.natuEveColors.eventLabels.tag,
+        textStyle = NatuEveTextStyles.cardTag,
+        borderWidth = 1.5.dp,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun LabelPill(
+    text: String,
+    colors: LabelColors,
+    modifier: Modifier = Modifier,
+    textStyle: TextStyle = NatuEveTextStyles.cardLabel,
+    minHeight: Dp = 24.dp,
+    horizontalPadding: Dp = 12.dp,
+    borderWidth: Dp = 1.dp,
+    iconRes: Int? = null,
+) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = colors.container,
+        contentColor = colors.content,
+        border = BorderStroke(borderWidth, colors.border),
+    ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            modifier = Modifier
+                .heightIn(min = minHeight)
+                .padding(horizontal = horizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (iconRes != null) {
-                Icon(painter = painterResource(iconRes), contentDescription = null, modifier = Modifier.size(14.dp))
+                Icon(painter = painterResource(iconRes), contentDescription = null, modifier = Modifier.size(12.dp))
             }
-            Text(text = text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(text = text, style = textStyle, maxLines = 1)
         }
     }
-}
-
-@Composable
-private fun TagChip(text: String, modifier: Modifier = Modifier) {
-    Pill(
-        text = text,
-        container = MaterialTheme.colorScheme.surfaceContainerHigh,
-        content = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier,
-    )
 }
 
 /**

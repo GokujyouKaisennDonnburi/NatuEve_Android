@@ -55,6 +55,7 @@ fun RegionFilterSheet(state: RegionSheetUiState, actions: EventListActions, modi
         onDismissRequest = actions::onRegionSheetDismiss,
         sheetState = rememberFullSheetState(),
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         FilterSheetContent(
             title = stringResource(R.string.event_list_region),
@@ -149,6 +150,7 @@ fun ConditionFilterSheet(state: ConditionSheetUiState, actions: EventListActions
         onDismissRequest = actions::onConditionSheetDismiss,
         sheetState = rememberFullSheetState(),
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         FilterSheetContent(
             title = stringResource(R.string.event_list_condition),
@@ -300,7 +302,9 @@ private fun FilterSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onClear) { Text(text = stringResource(R.string.filter_sheet_clear)) }
-            Button(onClick = onApply) { Text(text = stringResource(R.string.filter_sheet_apply)) }
+            Button(onClick = onApply, colors = brandButtonColors()) {
+                Text(text = stringResource(R.string.filter_sheet_apply))
+            }
         }
     }
 }

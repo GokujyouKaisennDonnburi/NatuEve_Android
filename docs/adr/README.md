@@ -28,3 +28,4 @@
 | [0010](./0010-ui-layer.md) | UI 層は ViewModel と UiState の単方向データフローにし、ルールは domain に置く | Accepted |
 | [0011](./0011-image-loading-coil.md) | 画像の読み込みに Coil 3 を使い、ディスクにはキャッシュしない | Accepted |
 | [0012](./0012-region-data-from-web.md) | 地域のデータを Web の regions.ts から取り込み、Kotlin のコードに生成する | Accepted |
+| [0013](./0013-web-design-alignment.md) | 見た目は Web のデザインに合わせ、色と文字の大きさを ui/theme にまとめる | Accepted |

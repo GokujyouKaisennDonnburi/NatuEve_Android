@@ -11,6 +11,11 @@ style:
       - value: 'javax.*'
         reason: ':domain must be pure Kotlin and must not depend on Java APIs.'
   MagicNumber:
+    # 配色の定義は 16 進数の値そのものに意味がある（ADR-0013）
+    excludes:
+      - '**/test/**'
+      - '**/*.kts'
+      - '**/ui/theme/**'
     ignoreAnnotated:
       - 'Preview'
   UnusedPrivateMember:
@@ -19,5 +24,11 @@ style:
 
 naming:
   FunctionNaming:
+    ignoreAnnotated:
+      - 'Composable'
+
+complexity:
+  # Composable は状態と操作を引数で受け取るので、引数の数では複雑さを測れない（detekt の Compose 向けの案内と同じ）
+  LongParameterList:
     ignoreAnnotated:
       - 'Composable'
