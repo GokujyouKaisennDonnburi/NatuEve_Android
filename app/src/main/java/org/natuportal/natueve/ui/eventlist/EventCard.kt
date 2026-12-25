@@ -1,10 +1,12 @@
 package org.natuportal.natueve.ui.eventlist
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -16,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -30,26 +34,42 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.datetime.LocalDate
 import org.natuportal.natueve.R
 import org.natuportal.natueve.domain.event.EventDisplayStatus
+import org.natuportal.natueve.ui.common.isLargeFontScale
+import org.natuportal.natueve.ui.theme.NatuEveTextStyles
 import org.natuportal.natueve.ui.theme.NatuEveTheme
+import org.natuportal.natueve.ui.theme.natuEveColors
 
 /**
- * イベントのカード。項目と並びは Web の EventThumbnailCard に合わせ、部品と色は Material 3 の標準を使う。
+ * イベントのカード。項目・並び・色・形は Web の EventThumbnailCard に合わせる。
  * 画面遷移はまだ無いので、押しても何もしない。
  */
 @Composable
 fun EventCard(event: EventCardUiModel, modifier: Modifier = Modifier) {
-    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+    val colors = MaterialTheme.natuEveColors
+    OutlinedCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .dropShadow(
+                CARD_SHAPE,
+                Shadow(radius = 12.dp, color = colors.cardShadow, offset = DpOffset(0.dp, 4.dp)),
+            ),
+        shape = CARD_SHAPE,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+    ) {
         EventThumbnail(event = event)
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
@@ -65,22 +85,21 @@ fun EventCard(event: EventCardUiModel, modifier: Modifier = Modifier) {
                 ) {
                     Text(
                         text = event.date.monthDayText(),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        style = NatuEveTextStyles.cardDate,
+                        color = colors.cardDate,
                         maxLines = 1,
                     )
                     Text(
                         text = event.date.weekdayText(),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = NatuEveTextStyles.cardWeekday,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                VerticalDivider(modifier = Modifier.fillMaxHeight())
+                VerticalDivider(modifier = Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.outline)
                 // 2 行に満たないタイトルでも 2 行分の高さを取り、カードの高さをそろえる（Web と同じ）
                 Text(
                     text = event.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = NatuEveTextStyles.cardTitle,
                     minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -126,70 +145,103 @@ private fun EventThumbnail(event: EventCardUiModel, modifier: Modifier = Modifie
     }
 }
 
+// 壊れた画像のマークはエラーに見えるので、ロゴと文で写真が無いことを伝える（Web の EventNoImage）
 @Composable
 private fun NoImage(modifier: Modifier = Modifier) {
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+    val colors = MaterialTheme.natuEveColors
+    Column(
+        // 上の余白は、写真の上に重ねるラベルと重ならないようにするため
+        modifier = modifier
+            .background(colors.noImage.container)
+            .padding(top = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .background(color = colors.noImageLogo.container, shape = CircleShape)
+                .border(width = 1.dp, color = colors.noImageLogo.border, shape = CircleShape),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_image),
+                painter = painterResource(R.drawable.web_logo),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = colors.noImageLogo.content,
+                modifier = Modifier.size(42.dp),
             )
-            Text(
-                text = stringResource(R.string.event_card_no_image),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        }
+        Text(
+            text = stringResource(R.string.event_card_no_image),
+            style = NatuEveTextStyles.cardNoImage,
+            color = colors.noImage.content,
+        )
+    }
+}
+
+@Composable
+private fun HostAndLocation(event: EventCardUiModel, modifier: Modifier = Modifier) {
+    if (isLargeFontScale()) {
+        // 文字が大きいときに 1 行へ詰めるとほとんど「…」になるので、場所を次の行へ送る
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Host(event = event)
+            Location(text = event.location)
+        }
+    } else {
+        // 主催者名は半分の幅まで使い、残りを場所に回す（Web と同じ）
+        BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+            val hostMaxWidth = maxWidth / 2
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Host(event = event, modifier = Modifier.widthIn(max = hostMaxWidth))
+                Location(text = event.location, modifier = Modifier.weight(1f))
+            }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HostAndLocation(event: EventCardUiModel, modifier: Modifier = Modifier) {
-    // 文字を大きくしたときは、場所を次の行へ送る
-    FlowRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+private fun Host(event: EventCardUiModel, modifier: Modifier = Modifier) {
+    val hostName = event.hostName ?: stringResource(R.string.event_card_host_default)
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        val hostName = event.hostName ?: stringResource(R.string.event_card_host_default)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HostAvatar(name = hostName, avatarUrl = event.hostAvatarUrl)
-            Text(
-                text = hostName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_place),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp),
-            )
-            Text(
-                text = event.location,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        HostAvatar(name = hostName, avatarUrl = event.hostAvatarUrl)
+        MetaText(text = hostName)
     }
+}
+
+@Composable
+private fun Location(text: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_place),
+            contentDescription = null,
+            tint = MaterialTheme.natuEveColors.cardPlaceIcon,
+            modifier = Modifier.size(13.dp),
+        )
+        MetaText(text = text)
+    }
+}
+
+@Composable
+private fun MetaText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = NatuEveTextStyles.cardMeta,
+        color = MaterialTheme.natuEveColors.cardMeta,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -201,12 +253,12 @@ private fun HostAvatar(name: String, avatarUrl: String?, modifier: Modifier = Mo
     if (avatarUrl == null || failed) {
         // 画像が無いときは表示名の 1 文字目を出す（Web と同じ）。絵文字などを途中で切らないよう、コードポイントで取る
         val initial = if (name.isEmpty()) "" else name.substring(0, name.offsetByCodePoints(0, 1))
-        Surface(modifier = avatarModifier, color = MaterialTheme.colorScheme.secondaryContainer) {
+        val colors = MaterialTheme.natuEveColors.avatar
+        Surface(modifier = avatarModifier, color = colors.container, contentColor = colors.content) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     text = initial,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = NatuEveTextStyles.cardAvatar,
                     maxLines = 1,
                 )
             }
@@ -222,6 +274,7 @@ private fun HostAvatar(name: String, avatarUrl: String?, modifier: Modifier = Mo
     }
 }
 
+private val CARD_SHAPE = RoundedCornerShape(16.dp)
 private const val THUMBNAIL_ASPECT_RATIO = 16f / 10f
 
 @Preview(showBackground = true)

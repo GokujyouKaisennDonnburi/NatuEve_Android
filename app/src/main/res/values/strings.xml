@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- イベント一覧（文言は Web の /event-list に合わせる） -->
-    <string name="event_list_title">イベントを探す</string>
-    <string name="event_list_search_placeholder">キーワードで探す</string>
+    <string name="event_list_heading">自然・生き物のイベント</string>
+    <string name="event_list_intro">なちゅいべは、生き物観察会や自然観察、釣り、保全活動など、自然に関わるイベントを探して申し込めるサイトです。</string>
+    <string name="event_list_search_placeholder">キーワード・主催者名・場所で探す（例: ホタル、干潟）</string>
     <string name="event_list_search">検索</string>
     <string name="event_list_region">地域</string>
     <string name="event_list_region_single">地域：%1$s</string>
     <string name="event_list_region_count">地域（%1$d）</string>
     <string name="event_list_has_report">活動レポートあり</string>
+    <string name="event_list_has_report_short">レポートあり</string>
     <string name="event_list_condition">絞り込み</string>
     <string name="event_list_condition_single">絞り込み：%1$s</string>
     <string name="event_list_condition_count">絞り込み（%1$d）</string>
     <string name="event_list_sort">並び替え</string>
     <string name="event_list_sort_event_date">開催日が近い順</string>
     <string name="event_list_sort_created_at">投稿が新しい順</string>
-    <string name="event_list_count">%1$d 件のイベント</string>
+    <string name="event_list_count">%1$d件</string>
     <string name="event_list_empty">表示するイベントがありません。</string>
     <string name="event_list_retry">再試行</string>
     <string name="event_list_loading">イベントを読み込み中…</string>
@@ -23,9 +25,42 @@
     <string name="event_list_error_rate_limited">アクセスが集中しています。しばらく待ってからもう一度お試しください。</string>
     <string name="event_list_error_server">イベント一覧の取得に失敗しました。</string>
 
+    <string name="event_list_back_to_search">検索に戻る</string>
+    <string name="event_list_no_app_to_open">ページを開けるアプリがありません。</string>
+
+    <!-- ヘッダー -->
+    <string name="site_name">なちゅいべ</string>
+    <string name="site_byline">by NatuPortal</string>
+
+    <!-- ヒーロー（文言は Web の eventListHero.ts に合わせる） -->
+    <string name="hero_participant_eyebrow">参加したい方へ</string>
+    <string name="hero_participant_title">行ってみたいを、見つけよう</string>
+    <string name="hero_participant_description">地域・タグ・開催日から、気になるイベントを見つけて申し込めます。</string>
+    <string name="hero_participant_primary">イベント一覧を見る ↓</string>
+    <string name="hero_participant_primary_description">イベント一覧を見る</string>
+    <string name="hero_participant_guide_description">説明を読む（参加者向け）</string>
+    <string name="hero_participant_video">動画で流れを見る</string>
+    <string name="hero_participant_video_description">動画で流れを見る（YouTube）</string>
+    <string name="hero_participant_show">参加者向けを表示</string>
+    <string name="hero_organizer_eyebrow">主催者の方へ</string>
+    <string name="hero_organizer_title">あなたの活動で、人と自然をつなぐ</string>
+    <string name="hero_organizer_description">地域やタグからイベントを探している人に、あなたの観察会や保全活動が見つかりやすくなります。</string>
+    <string name="hero_organizer_primary">イベントを投稿する →</string>
+    <string name="hero_organizer_primary_description">イベントを投稿する</string>
+    <string name="hero_organizer_guide_description">説明を読む（主催者向け）</string>
+    <string name="hero_organizer_video">動画で使い方を見る</string>
+    <string name="hero_organizer_video_description">動画で使い方を見る（YouTube）</string>
+    <string name="hero_organizer_show">主催者向けを表示</string>
+    <string name="hero_guide">説明を読む</string>
+    <string name="hero_slide_position">%1$s %2$d / %3$d</string>
+    <string name="hero_previous">前の案内</string>
+    <string name="hero_next">次の案内</string>
+    <string name="hero_pause">自動切り替えを停止</string>
+    <string name="hero_resume">自動切り替えを再開</string>
+
     <!-- イベントカード -->
     <string name="event_card_host_default">名無しのゲンゴロウ</string>
-    <string name="event_card_no_image">写真なし</string>
+    <string name="event_card_no_image">写真はありません</string>
     <string name="event_card_more_tags">+%1$d</string>
     <string name="event_card_weekday">（%1$s）</string>
     <string name="event_status_open">受付中</string>
