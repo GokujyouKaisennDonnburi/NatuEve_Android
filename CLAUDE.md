@@ -26,6 +26,7 @@
 - Android 固有の機能（位置情報、カメラ、ファイル、端末内保存など）は `:domain` にインターフェース、実装は `:app` か `:data`。
 - ライブラリは iOS でも使えるもの（KMP 対応）を優先する。KMP への移行は iOS をやると決まってからで、今はしない。
 - Koin: ViewModel は `viewModel { }` で登録し、画面で `koinViewModel()` で受け取る。
+- 見た目は Web に合わせる（[ADR-0013](docs/adr/0013-web-design-alignment.md)）。色は `ui/theme/Color.kt`、文字は `NatuEveTextStyles` に置き、**画面のコードに色の値を書かない**。色を足すときはライトとダークの両方を決める。押せる範囲は 48dp 以上。取り込んだ画像とアイコンは [docs/web-assets.md](docs/web-assets.md) に記録する。
 - Navigation 3: `NavDisplay` に `entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator())` をこの順で入れる（`entryDecorators` を指定すると既定が置き換わるため）。画面（entry）ごとに ViewModel を持ち、閉じたら破棄される。
 
 ## 依存のルール

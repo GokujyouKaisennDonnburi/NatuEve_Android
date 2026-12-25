@@ -41,6 +41,7 @@
 - 依存は内側（ビジネスロジック）に向ける
 - モジュールは必要最小限にする。増やすときは計画担当に相談する
 - UI 層（ViewModel・UiState・画面遷移）の決まりは [ADR-0010](./adr/0010-ui-layer.md) を見る
+- 見た目（色・文字・Web との合わせ方）の決まりは [ADR-0013](./adr/0013-web-design-alignment.md) を見る
 
 理由: [ADR-0001](./adr/0001-module-structure.md)、[ADR-0010](./adr/0010-ui-layer.md)
 
@@ -94,6 +95,7 @@
 | `README.md` | 必要な環境、セットアップ手順、コマンド |
 | `CLAUDE.md` / `AGENTS.md` | モジュールの境界、依存のルール、禁止事項（AI 向け） |
 | [`docs/adr/`](./adr/README.md) | 技術選定とモジュール構成の理由（NatuEve_API の ADR の書式に合わせる） |
+| [`docs/web-assets.md`](./web-assets.md) | Web から取り込んだ画像とアイコンの出どころ |
 | `docs/project-rules.md` | この文書。前提とルール |
 | `docs/development-workflow.md` | ビルドの種類と AI との分担 |
 | `docs/orca-guide.md` | Orca の使い方 |
