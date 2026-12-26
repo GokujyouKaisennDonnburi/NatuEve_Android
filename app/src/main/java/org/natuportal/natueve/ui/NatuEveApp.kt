@@ -2,7 +2,6 @@ package org.natuportal.natueve.ui
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -31,7 +30,7 @@ fun NatuEveApp() {
 
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = { backStack.goBack() },
         // 画面（entry）ごとに ViewModel を持たせ、閉じたら破棄する。順番は ADR-0010 の決定 11 のとおり
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
@@ -40,16 +39,15 @@ fun NatuEveApp() {
         entryProvider = entryProvider {
             entry<EventListKey> {
                 EventListRoute(
-                    onOpenEvent = { backStack.open(EventDetailKey(it), from = EventListKey) },
-                    onOpenComingSoon = { backStack.open(ComingSoonKey, from = EventListKey) },
+                    onOpenEvent = { backStack.openFrom(EventListKey, EventDetailKey(it)) },
+                    onOpenComingSoon = { backStack.openFrom(EventListKey, ComingSoonKey) },
                 )
             }
             entry<EventDetailKey> { key ->
                 EventDetailRoute(
                     eventId = key.eventId,
-                    // 画面が閉じきる前にもう一度押されても、下の一覧まで閉じない
-                    onBack = { if (backStack.lastOrNull() == key) backStack.removeLastOrNull() },
-                    onOpenComingSoon = { backStack.open(ComingSoonKey, from = key) },
+                    onBack = { backStack.goBackFrom(key) },
+                    onOpenComingSoon = { backStack.openFrom(key, ComingSoonKey) },
                 )
             }
             entry<ComingSoonKey> {
@@ -57,10 +55,4 @@ fun NatuEveApp() {
             }
         },
     )
-}
-
-// 押された画面 [from] が一番上にあるときだけ開く。画面が切り替わる前に連打されたり、
-// 2 枚のカードを同時に押されたりしても、二重に積まない
-private fun NavBackStack<NavKey>.open(key: NavKey, from: NavKey) {
-    if (lastOrNull() == from) add(key)
 }
