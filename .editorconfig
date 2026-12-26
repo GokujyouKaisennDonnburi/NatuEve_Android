@@ -18,3 +18,7 @@ compose_allowed_composition_locals = LocalNatuEveColors
 
 [*.{yml,yaml}]
 indent_size = 2
+
+# Windows PowerShell 5.1 は BOM が無いと日本語を正しく読めない
+[*.ps1]
+charset = utf-8-bom

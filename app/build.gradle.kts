@@ -21,6 +21,9 @@ val localProperties = Properties().apply {
 
 fun localProperty(key: String): String = localProperties.getProperty(key).orEmpty().trim()
 
+// GitHub Actions では、登録していない Secret は空文字で渡る。空も「未設定」として扱う
+fun environmentValue(name: String): String = providers.environmentVariable(name).orNull.orEmpty()
+
 fun String.asBuildConfigString(): String = "\"" +
     replace("\\", "\\\\")
         .replace("\"", "\\\"")
@@ -29,7 +32,21 @@ fun String.asBuildConfigString(): String = "\"" +
     "\""
 
 val stgSupabasePublishableKey = localProperty("supabase.stg.publishableKey")
-val prodSupabasePublishableKey = localProperty("supabase.prod.publishableKey")
+// 環境変数を優先し、無ければ local.properties から読む（release.yml は環境変数で渡す）
+val prodSupabasePublishableKey = environmentValue("SUPABASE_PROD_PUBLISHABLE_KEY").trim()
+    .ifEmpty { localProperty("supabase.prod.publishableKey") }
+
+// アップロード鍵。環境変数からだけ読む。3 つともあるときだけ prodRelease に署名する（ADR-0014）。
+// PKCS12 のキーストアなので、鍵のパスワードはキーストアのパスワードと同じ
+val uploadSigningEnvironment = listOf(
+    "ANDROID_KEYSTORE_FILE",
+    "ANDROID_KEYSTORE_PASSWORD",
+    "ANDROID_KEY_ALIAS",
+).associateWith(::environmentValue)
+val missingUploadSigningEnvironment = uploadSigningEnvironment.filterValues { it.isBlank() }.keys.toList()
+val isUploadSigningConfigured = missingUploadSigningEnvironment.isEmpty()
+val isUploadSigningPartial = !isUploadSigningConfigured &&
+    missingUploadSigningEnvironment.size < uploadSigningEnvironment.size
 
 android {
     namespace = "org.natuportal.natueve"
@@ -45,6 +62,18 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    signingConfigs {
+        if (isUploadSigningConfigured) {
+            create("upload") {
+                storeFile = rootProject.file(uploadSigningEnvironment.getValue("ANDROID_KEYSTORE_FILE"))
+                storeType = "pkcs12"
+                storePassword = uploadSigningEnvironment.getValue("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = uploadSigningEnvironment.getValue("ANDROID_KEY_ALIAS")
+                keyPassword = storePassword
+            }
+        }
     }
 
     flavorDimensions += "environment"
@@ -64,6 +93,8 @@ android {
         }
         create("prod") {
             dimension = "environment"
+            // 鍵が無いときは null で、prodRelease は未署名になる。prodDebug は debug の鍵が優先される
+            signingConfig = signingConfigs.findByName("upload")
             buildConfigField("String", "API_BASE_URL", "\"https://natueve-api.natuportal.org\"")
             // 申し込みで開く Web のサイト
             buildConfigField("String", "WEB_BASE_URL", "\"https://natueve-web.natuportal.org\"")
@@ -122,14 +153,32 @@ val validateProdReleaseSupabaseKey = tasks.register("validateProdReleaseSupabase
         if (!isKeyPresent) {
             throw GradleException(
                 "prodRelease build failed: supabase.prod.publishableKey is empty in local.properties. " +
-                    "Set it in local.properties (see local.properties.example) before building prodRelease.",
+                    "Set it in local.properties (see local.properties.example) or set the " +
+                    "SUPABASE_PROD_PUBLISHABLE_KEY environment variable before building prodRelease.",
+            )
+        }
+    }
+}
+
+// 一部だけ設定されたまま、気付かずに未署名の prodRelease を作らないようにする
+val validateProdReleaseSigning = tasks.register("validateProdReleaseSigning") {
+    val isPartial = isUploadSigningPartial
+    val missingNames = missingUploadSigningEnvironment
+    inputs.property("uploadSigningPartial", isPartial)
+    inputs.property("missingUploadSigningEnvironment", missingNames)
+    doLast {
+        if (isPartial) {
+            throw GradleException(
+                "prodRelease build failed: upload key signing is only partially configured. " +
+                    "Missing environment variables: ${missingNames.joinToString()}. " +
+                    "Set all of them to sign prodRelease, or unset all of them to build it unsigned.",
             )
         }
     }
 }
 
 tasks.matching { it.name == "preProdReleaseBuild" }.configureEach {
-    dependsOn(validateProdReleaseSupabaseKey)
+    dependsOn(validateProdReleaseSupabaseKey, validateProdReleaseSigning)
 }
 
 dependencies {

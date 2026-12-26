@@ -63,12 +63,13 @@
 | stg | https://natueve-api-stg.natuportal.org | https://natueve-web-stg.natuportal.org | https://mxtjfurilkrewjdwslxl.supabase.co |
 | prod | https://natueve-api.natuportal.org | https://natueve-web.natuportal.org | https://tpszowxdhvthxyqorvwr.supabase.co |
 
-- Supabase の公開キーは `local.properties` から読む。項目名は `local.properties.example` に書く
+- Supabase の公開キーは `local.properties` から読む。項目名は `local.properties.example` に書く。prod だけは環境変数 `SUPABASE_PROD_PUBLISHABLE_KEY` でも渡せる
 - 公開キーが未設定でも debug はビルドでき、prodRelease は失敗する（[development-workflow.md](./development-workflow.md)）
 - **service_role キー、署名鍵、NatuEve_API 側のシークレットは、アプリにも Git にも入れない**
 - `local.properties` をコミットしない。キーを Issue・PR・チャットに貼らない
+- Play に出す署名付きの AAB は `release.yml` でだけ作る。アップロード鍵は GitHub の Environment `production` の Secret に置き、鍵の作成と Environment・Secret の設定は人が行う（[release.md](./release.md)）
 
-理由: [ADR-0006](./adr/0006-flavors-and-public-keys.md)
+理由: [ADR-0006](./adr/0006-flavors-and-public-keys.md)、署名は [ADR-0014](./adr/0014-play-release-signing.md)
 
 ## CRITICAL: 座標の保護
 
@@ -101,6 +102,7 @@
 | `docs/orca-guide.md` | Orca の使い方 |
 | `docs/contributing.md` | コミット・ブランチ・PR・マージの規約 |
 | `docs/github-settings.md` | GitHub に登録するキーと環境変数 |
+| `docs/release.md` | Play に出す手順（鍵の登録、AAB の作成、最初の提出、鍵を失くしたとき） |
 
 ## 進め方
 

@@ -25,7 +25,7 @@
      Windows では `\` と `:` をエスケープする（例: `sdk.dir=C\:\Users\name\AppData\Local\Android\Sdk`）。
      エスケープしないと Android Lint が `PropertyEscape` で失敗する。
    - `supabase.stg.publishableKey` / `supabase.prod.publishableKey`: Supabase の公開キー（publishable key）。
-     空のままでも debug はビルドできる。**prodRelease だけは、`supabase.prod.publishableKey` が空だと失敗する**。
+     空のままでも debug はビルドできる。**prodRelease だけは、`supabase.prod.publishableKey` が空だと失敗する**（環境変数 `SUPABASE_PROD_PUBLISHABLE_KEY` でも渡せる）。
      **service_role キーは絶対に書かない。**
 4. Android Studio で開くか、下のコマンドを実行する。
 
@@ -46,6 +46,7 @@ Windows では `./gradlew` を `.\gradlew.bat` に読み替える。ここに載
 | API の swagger を取り直す | `./gradlew updateApiSpec -Pref=<40 桁のコミット SHA かブランチ名>` |
 | 地域のデータ（Web の regions.ts）を取り直す | `./gradlew :domain:updateRegionData -Pref=<40 桁のコミット SHA かブランチ名>` |
 
+- Play に出す署名付きの AAB は、GitHub Actions の Release ワークフローで作る（[docs/release.md](docs/release.md)）。
 - CI は `main` への push 時のみ、`assembleStgRelease`（未署名）も実行する。
 - APK は `app/build/outputs/apk/<flavor>/<buildType>/` に出る。
 - API の型は `:data` のビルドで自動生成される（`data/build/generated/`）。手で編集しない。
@@ -61,5 +62,6 @@ Windows では `./gradlew` を `.\gradlew.bat` に読み替える。ここに載
 | [docs/orca-guide.md](docs/orca-guide.md) | Orca の使い方 |
 | [docs/contributing.md](docs/contributing.md) | ブランチ・コミット・PR・マージの規約 |
 | [docs/github-settings.md](docs/github-settings.md) | GitHub に登録するキーと環境変数 |
+| [docs/release.md](docs/release.md) | Play に出す手順（鍵の登録、AAB の作成、最初の提出、鍵を失くしたとき） |
 | [docs/adr/](docs/adr/README.md) | 技術選定とモジュール構成の理由（ADR） |
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | AI 向けの要点（モジュールの境界、依存のルール、禁止事項） |

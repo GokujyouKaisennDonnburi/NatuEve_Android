@@ -39,7 +39,7 @@
 ## 禁止事項
 
 - **座標の保護（CRITICAL）**: 希少種・外来種の座標の保護は API サーバーの責務。アプリ側で座標をぼかす処理や公開判定を実装しない。生の座標をログや端末内の保存領域に残さない。Ktor の Logging プラグインを入れない。`allowBackup=false` と `dataExtractionRules` を外さない。画像はディスクにキャッシュしない（Coil の `diskCache(null)`。[ADR-0011](docs/adr/0011-image-loading-coil.md)）。
-- **秘密情報**: service_role キー、署名鍵、NatuEve_API 側のシークレットをアプリにも Git にも入れない。`local.properties` をコミットしない。キーを Issue・PR・チャットに貼らない。
+- **秘密情報**: service_role キー、署名鍵、NatuEve_API 側のシークレットをアプリにも Git にも入れない。`local.properties` をコミットしない。キーを Issue・PR・チャットに貼らない。本物のアップロード鍵の作成と、GitHub の Environment・Secret の設定は人が行う（[ADR-0014](docs/adr/0014-play-release-signing.md)）。
 - **生成物を手で編集しない**: API の型は `api/swagger.yaml` から自動生成する（`data/build/generated/`）。`api/swagger.yaml` も手で編集せず、`./gradlew updateApiSpec -Pref=<40 桁のコミット SHA かブランチ名>` で取り込む（ブランチ名は SHA に解決される）。
 - **地域のデータを手で書き写さない**: 地方・都道府県・市区町村は Web の `regions.ts` を `regions/regions.ts` に取り込み、`:domain` のビルドで Kotlin のコードに生成する（[ADR-0012](docs/adr/0012-region-data-from-web.md)）。`regions/regions.ts` も手で編集せず、`./gradlew :domain:updateRegionData -Pref=<40 桁のコミット SHA かブランチ名>` で取り込む。
 - NatuEve_Web_Frontend・NatuEve_API は読み取りのみ。変更しない。

@@ -22,10 +22,16 @@
 ### Supabase の公開キー
 
 - 公開キー（publishable key）は `local.properties` に書く。`local.properties` は Git に入れない。
+- prod の公開キーは環境変数 `SUPABASE_PROD_PUBLISHABLE_KEY` でも渡せる（GitHub Actions 用。両方あれば環境変数を使う）。
 - 項目名は `local.properties.example` を参照する（`supabase.stg.publishableKey` / `supabase.prod.publishableKey`）。
 - 公開キーが空でも **debug はビルドできる**。
 - **prodRelease だけは、公開キーが空だとビルドを失敗させる。** 空のままでは、ログインできないアプリを利用者に配ってしまうため。
 - service_role キー、署名鍵、NatuEve_API 側のシークレットは、アプリにも Git にも入れない。
+
+### 署名
+
+- release は、鍵の環境変数が無ければ未署名でビルドされる。署名するのは prodRelease だけ。
+- Play に出す署名付きの AAB は、GitHub Actions の Release ワークフローで作る。バージョンの上げ方と手順は [release.md](./release.md)。
 
 ## AI との分担（GitHub Issue × Orca）
 
