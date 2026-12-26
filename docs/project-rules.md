@@ -83,7 +83,7 @@
 
 - 静的解析: ktlint、detekt、Android Lint
 - 単体テストの基盤を持つ
-- GitHub Actions: PR で静的解析、テスト、stg debug のビルドを回す
+- GitHub Actions: PR で静的解析、テスト、stg debug のビルドを回す。`main` への push では未署名の stg release のビルドも回す
 - edge-to-edge と文字サイズの拡大に対応できるテーマにする
 
 理由: 静的解析は [ADR-0007](./adr/0007-static-analysis.md)

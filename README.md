@@ -40,12 +40,13 @@ Windows では `./gradlew` を `.\gradlew.bat` に読み替える。ここに載
 | stg の release をビルド（未署名） | `./gradlew assembleStgRelease` |
 | prod の release をビルド（未署名。公開キーが必要） | `./gradlew assembleProdRelease` |
 | 静的解析（ktlint・detekt・Android Lint）とテストをすべて実行 | `./gradlew check` |
-| CI と同じ内容を実行 | `./gradlew ktlintCheck detekt lintStgDebug :domain:test :data:testDebugUnitTest :app:testStgDebugUnitTest assembleStgDebug` |
+| CI と同じ内容を実行（PR 時） | `./gradlew ktlintCheck detekt lintStgDebug :domain:test :data:testDebugUnitTest :app:testStgDebugUnitTest assembleStgDebug` |
 | 単体テストだけ | `./gradlew :domain:test :data:testDebugUnitTest :app:testStgDebugUnitTest` |
 | `:domain` の依存に Android が無いことを確かめる | `./gradlew :domain:dependencies --configuration runtimeClasspath` |
 | API の swagger を取り直す | `./gradlew updateApiSpec -Pref=<40 桁のコミット SHA かブランチ名>` |
 | 地域のデータ（Web の regions.ts）を取り直す | `./gradlew :domain:updateRegionData -Pref=<40 桁のコミット SHA かブランチ名>` |
 
+- CI は `main` への push 時のみ、`assembleStgRelease`（未署名）も実行する。
 - APK は `app/build/outputs/apk/<flavor>/<buildType>/` に出る。
 - API の型は `:data` のビルドで自動生成される（`data/build/generated/`）。手で編集しない。
 - 地域のデータは `:domain` のビルドで `regions/regions.ts` から自動生成される（`domain/build/generated/regions/`）。手で編集しない。
