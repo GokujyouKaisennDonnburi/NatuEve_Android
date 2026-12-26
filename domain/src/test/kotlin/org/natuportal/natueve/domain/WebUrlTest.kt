@@ -10,10 +10,19 @@ class WebUrlTest {
         listOf(
             "https://example.com",
             "http://example.com/path?q=1#top",
-            "HTTPS://Example.com:8443/申し込み",
+            "https://Example.com:8443/申し込み",
             "https://user@example.com/",
             "https://[::1]:8080/a",
         ).forEach { assertEquals(it, resolveSafeWebUrl("  $it\n")) }
+    }
+
+    @Test
+    fun `スキームだけを小文字にし、ホスト名やパスは変えない`() {
+        assertEquals(
+            "https://Example.com:8443/申し込み?Q=A#Top",
+            resolveSafeWebUrl("HTTPS://Example.com:8443/申し込み?Q=A#Top"),
+        )
+        assertEquals("http://example.com/HTTP://A", resolveSafeWebUrl("Http://example.com/HTTP://A"))
     }
 
     @Test

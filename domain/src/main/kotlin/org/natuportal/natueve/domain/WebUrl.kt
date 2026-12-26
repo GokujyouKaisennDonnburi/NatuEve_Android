@@ -9,10 +9,13 @@ private val SAFE_WEB_URL = Regex(
 /**
  * 端末のアプリで開いてよい URL か確かめ、開く URL を返す。開いてはいけないものは null（Web の resolveSafeExternalUrl に当たる）。
  * API の文字列をそのまま開くと、`javascript:` や `intent:` などで別の動作をさせられるため、必ずこれを通す。
+ * スキームは小文字にそろえる。Android は大文字と小文字を区別するので、`HTTPS:` のままでは開けるアプリが見つからない。
  */
 fun resolveSafeWebUrl(value: String?): String? {
     val url = value?.trim().orEmpty()
-    return if (url.none { it.isISOControl() } && SAFE_WEB_URL.matches(url)) url.replace(" ", "%20") else null
+    if (url.any { it.isISOControl() } || !SAFE_WEB_URL.matches(url)) return null
+    val scheme = url.substringBefore(':')
+    return scheme.lowercase() + url.removePrefix(scheme).replace(" ", "%20")
 }
 
 /** Web のイベント詳細ページの URL。 */
