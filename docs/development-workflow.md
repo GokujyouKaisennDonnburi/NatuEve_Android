@@ -4,26 +4,30 @@
 
 ## ビルドの種類（flavor × build type）
 
-アプリは「接続先（flavor）」と「ビルドの種類（build type）」の組み合わせで 4 通りに作り分ける。
+アプリは「接続先（flavor）」と「ビルドの種類（build type）」の組み合わせで 5 通りに作り分ける（`devRelease` は作れないようにしている）。
 
 |  | debug（開発中に動かす版） | release（配布する版） |
 |---|---|---|
-| **stg**（検証用サーバーにつなぐ） | stgDebug | stgRelease |
+| **dev**（手元の PC の API につなぐ。Android Studio の既定） | **devDebug ← 普段の開発** | （作成不可） |
+| **stg**（検証用サーバーにつなぐ。CI でも使用） | stgDebug | stgRelease |
 | **prod**（本番サーバーにつなぐ） | prodDebug | **prodRelease ← 利用者に配る版** |
 
-| flavor | applicationId | API | Supabase |
-|---|---|---|---|
-| stg | `org.natuportal.natueve.stg` | https://natueve-api-stg.natuportal.org | https://mxtjfurilkrewjdwslxl.supabase.co |
-| prod | `org.natuportal.natueve` | https://natueve-api.natuportal.org | https://tpszowxdhvthxyqorvwr.supabase.co |
+| flavor | applicationId | API | Web | Supabase |
+|---|---|---|---|---|
+| dev | `org.natuportal.natueve.dev` | http://localhost:8085（既定） | http://localhost:3000（既定） | https://mxtjfurilkrewjdwslxl.supabase.co（既定） |
+| stg | `org.natuportal.natueve.stg` | https://natueve-api-stg.natuportal.org | https://natueve-web-stg.natuportal.org | https://mxtjfurilkrewjdwslxl.supabase.co |
+| prod | `org.natuportal.natueve` | https://natueve-api.natuportal.org | https://natueve-web.natuportal.org | https://tpszowxdhvthxyqorvwr.supabase.co |
 
-- applicationId が違うので、stg と prod は同じ端末に両方入れられる。
+- applicationId が違うので、dev・stg・prod は同じ端末に 3 つとも入れられる。
 - 接続先 URL は公開値なので、flavor ごとの設定に直接書く。
+- `dev` は `local.properties` で接続先を上書きできる（`dev.apiBaseUrl` / `dev.webBaseUrl` / `dev.supabaseUrl`）。端末から PC につなぐ方法は `adb reverse` を使い、`http` は `dev` の `localhost` だけ許可する。
+- 検証環境のデータで見たいときは `stgDebug` を選ぶ。
 
 ### Supabase の公開キー
 
 - 公開キー（publishable key）は `local.properties` に書く。`local.properties` は Git に入れない。
 - prod の公開キーは環境変数 `SUPABASE_PROD_PUBLISHABLE_KEY` でも渡せる（GitHub Actions 用。両方あれば環境変数を使う）。
-- 項目名は `local.properties.example` を参照する（`supabase.stg.publishableKey` / `supabase.prod.publishableKey`）。
+- 項目名は `local.properties.example` を参照する（`supabase.dev.publishableKey` / `supabase.stg.publishableKey` / `supabase.prod.publishableKey`）。
 - 公開キーが空でも **debug はビルドできる**。
 - **prodRelease だけは、公開キーが空だとビルドを失敗させる。** 空のままでは、ログインできないアプリを利用者に配ってしまうため。
 - service_role キー、署名鍵、NatuEve_API 側のシークレットは、アプリにも Git にも入れない。

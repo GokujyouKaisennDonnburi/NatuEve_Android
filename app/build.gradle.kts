@@ -31,6 +31,15 @@ fun String.asBuildConfigString(): String = "\"" +
         .replace("\r", "\\r") +
     "\""
 
+// 手元の開発環境（dev）の既定値。local.properties で上書きできる（Web の .env.local に当たる）
+val defaultDevApiBaseUrl = "http://localhost:8085"
+val defaultDevWebBaseUrl = "http://localhost:3000"
+val defaultDevSupabaseUrl = "https://mxtjfurilkrewjdwslxl.supabase.co"
+
+val devApiBaseUrl = localProperty("dev.apiBaseUrl").ifEmpty { defaultDevApiBaseUrl }
+val devWebBaseUrl = localProperty("dev.webBaseUrl").ifEmpty { defaultDevWebBaseUrl }
+val devSupabaseUrl = localProperty("dev.supabaseUrl").ifEmpty { defaultDevSupabaseUrl }
+val devSupabasePublishableKey = localProperty("supabase.dev.publishableKey")
 val stgSupabasePublishableKey = localProperty("supabase.stg.publishableKey")
 // 環境変数を優先し、無ければ local.properties から読む（release.yml は環境変数で渡す）
 val prodSupabasePublishableKey = environmentValue("SUPABASE_PROD_PUBLISHABLE_KEY").trim()
@@ -78,6 +87,21 @@ android {
 
     flavorDimensions += "environment"
     productFlavors {
+        create("dev") {
+            dimension = "environment"
+            // Android Studio で最初に選ばれるのを devDebug にする
+            isDefault = true
+            applicationIdSuffix = ".dev"
+            buildConfigField("String", "API_BASE_URL", devApiBaseUrl.asBuildConfigString())
+            // 申し込みで開く Web のサイト
+            buildConfigField("String", "WEB_BASE_URL", devWebBaseUrl.asBuildConfigString())
+            buildConfigField("String", "SUPABASE_URL", devSupabaseUrl.asBuildConfigString())
+            buildConfigField(
+                "String",
+                "SUPABASE_PUBLISHABLE_KEY",
+                devSupabasePublishableKey.asBuildConfigString(),
+            )
+        }
         create("stg") {
             dimension = "environment"
             applicationIdSuffix = ".stg"
@@ -108,6 +132,10 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            // Android Studio で最初に選ばれるのを devDebug にする
+            isDefault = true
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -137,6 +165,17 @@ android {
     lint {
         abortOnError = true
         lintConfig = rootProject.file("lint.xml")
+    }
+}
+
+// 手元の接続先のアプリを配らないため、devRelease は作れないようにする
+androidComponents {
+    beforeVariants(
+        selector()
+            .withFlavor("environment" to "dev")
+            .withBuildType("release"),
+    ) { variantBuilder ->
+        variantBuilder.enable = false
     }
 }
 

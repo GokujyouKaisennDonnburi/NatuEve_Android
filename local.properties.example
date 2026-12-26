@@ -5,7 +5,14 @@
 # Windows では \ と : をエスケープする（例: sdk.dir=C\:\Users\name\AppData\Local\Android\Sdk）
 # sdk.dir=/path/to/Android/sdk
 
+# 手元の開発環境（dev）の接続先。書かなくても既定値で動く（Web の .env.local に当たる）
+# http を許可するのは localhost だけ（adb reverse で PC のポートにつなぐ）
+# dev.apiBaseUrl=http://localhost:8085
+# dev.webBaseUrl=http://localhost:3000
+# dev.supabaseUrl=https://mxtjfurilkrewjdwslxl.supabase.co
+
 # Supabase の公開キー（publishable key / anon key だけ。service_role キーは絶対に書かない）
 # 空のままでも debug はビルドできる。prodRelease は supabase.prod.publishableKey が空だと失敗する
+supabase.dev.publishableKey=
 supabase.stg.publishableKey=
 supabase.prod.publishableKey=

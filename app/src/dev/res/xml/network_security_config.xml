@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    手元の開発環境（dev）だけ、adb reverse でつなぐ localhost の http を許可する。
+    証明書の検証は変えない。stg・prod にはこの設定を入れない。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

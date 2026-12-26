@@ -24,10 +24,35 @@
    - `sdk.dir`: Android SDK の場所。環境変数 `ANDROID_HOME` を設定してあれば省略できる。Android Studio で開くと自動で書かれる。
      Windows では `\` と `:` をエスケープする（例: `sdk.dir=C\:\Users\name\AppData\Local\Android\Sdk`）。
      エスケープしないと Android Lint が `PropertyEscape` で失敗する。
-   - `supabase.stg.publishableKey` / `supabase.prod.publishableKey`: Supabase の公開キー（publishable key）。
+   - `dev.apiBaseUrl` / `dev.webBaseUrl` / `dev.supabaseUrl`: 手元の開発環境（`dev`）の接続先の上書き。書かなくても既定値（`http://localhost:8085`、`http://localhost:3000`、検証環境と同じ Supabase Auth）で動く。`http` を許可するのは `localhost` だけ。
+   - `supabase.dev.publishableKey` / `supabase.stg.publishableKey` / `supabase.prod.publishableKey`: Supabase の公開キー（publishable key）。
      空のままでも debug はビルドできる。**prodRelease だけは、`supabase.prod.publishableKey` が空だと失敗する**（環境変数 `SUPABASE_PROD_PUBLISHABLE_KEY` でも渡せる）。
      **service_role キーは絶対に書かない。**
-4. Android Studio で開くか、下のコマンドを実行する。
+4. Android Studio で開くか、下のコマンドを実行する（Android Studio で最初に選ばれるのは `devDebug`）。
+
+## 手元の開発の始め方（dev）
+
+普段の開発は、手元の PC で動かす NatuEve_API につなぐ `devDebug` を使う。検証環境のデータで見たいときは `stgDebug` を選ぶ。
+
+1. PC で NatuEve_API を起動する（`http://localhost:8085`）。「参加を申し込む」で開くページも確認するなら、NatuEve_Web_Frontend も起動する（`http://localhost:3000`）。
+2. 端末（エミュレータまたは USB 接続の実機）から PC のポートへつなげるため、`adb reverse` を実行する。端末が複数あるときは `-s <シリアル>` で相手を指定する。
+
+   ```sh
+   adb reverse tcp:8085 tcp:8085
+   adb reverse tcp:3000 tcp:3000
+   ```
+
+3. `devDebug` を入れて起動する。
+
+   ```sh
+   ./gradlew installDevDebug
+   ```
+
+- 通信エラーになるときは、次を確かめる。
+  - NatuEve_API が `localhost:8085` で起動しているか
+  - `adb reverse --list` に `tcp:8085` が載っているか（USB の抜き直しやエミュレータの再起動で外れるため、そのたびに実行し直す）
+  - `local.properties` で `dev.apiBaseUrl` を変えている場合、`http` が許可されるのは `localhost` だけである点（`10.0.2.2` や LAN の IP の `http` はブロックされる）
+- `devRelease` は、手元の接続先のアプリを誤って配らないよう無効にしている。
 
 ## よく使うコマンド
 
@@ -35,6 +60,8 @@ Windows では `./gradlew` を `.\gradlew.bat` に読み替える。ここに載
 
 | 目的 | コマンド |
 |---|---|
+| dev の debug をビルド | `./gradlew assembleDevDebug` |
+| dev の debug を端末へ入れる | `./gradlew installDevDebug` |
 | stg の debug をビルド | `./gradlew assembleStgDebug` |
 | prod の debug をビルド | `./gradlew assembleProdDebug` |
 | stg の release をビルド（未署名） | `./gradlew assembleStgRelease` |
@@ -47,11 +74,12 @@ Windows では `./gradlew` を `.\gradlew.bat` に読み替える。ここに載
 | 地域のデータ（Web の regions.ts）を取り直す | `./gradlew :domain:updateRegionData -Pref=<40 桁のコミット SHA かブランチ名>` |
 
 - Play に出す署名付きの AAB は、GitHub Actions の Release ワークフローで作る（[docs/release.md](docs/release.md)）。
-- CI は `main` への push 時のみ、`assembleStgRelease`（未署名）も実行する。
+- CI は今までどおり `stg` を使う（手元の接続先が無いため）。`main` への push 時のみ、`assembleStgRelease`（未署名）も実行する。
+- `devRelease` は作れないようにしている。
 - APK は `app/build/outputs/apk/<flavor>/<buildType>/` に出る。
 - API の型は `:data` のビルドで自動生成される（`data/build/generated/`）。手で編集しない。
 - 地域のデータは `:domain` のビルドで `regions/regions.ts` から自動生成される（`domain/build/generated/regions/`）。手で編集しない。
-- stg と prod は applicationId が違い、同じ端末に両方入れられる（[development-workflow.md](docs/development-workflow.md)）。
+- dev・stg・prod は applicationId が違い、同じ端末に 3 つとも入れられる（[development-workflow.md](docs/development-workflow.md)）。
 
 ## ドキュメント
 
