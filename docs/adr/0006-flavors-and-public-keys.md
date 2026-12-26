@@ -10,7 +10,7 @@
 
 ## 決定
 
-product flavor `stg` / `prod`（次元は `environment`）で分ける。stg は `applicationIdSuffix = ".stg"` とアプリ名「なちゅいべ stg」。API と Supabase の URL は公開値なので flavor ごとに `BuildConfig` へ直接書く。Supabase の公開キーは `local.properties`（`supabase.stg.publishableKey` / `supabase.prod.publishableKey`）から読んで `BuildConfig` に入れる。**キーが空でも debug は通し、prodRelease だけキーが空ならビルドを失敗させる**（`validateProdReleaseSupabaseKey`）。
+product flavor `stg` / `prod`（次元は `environment`）で分ける。stg は `applicationIdSuffix = ".stg"` とアプリ名「なちゅいべ stg」。API・Web・Supabase の URL は公開値なので flavor ごとに `BuildConfig` へ直接書く。Supabase の公開キーは `local.properties`（`supabase.stg.publishableKey` / `supabase.prod.publishableKey`）から読んで `BuildConfig` に入れる。**キーが空でも debug は通し、prodRelease だけキーが空ならビルドを失敗させる**（`validateProdReleaseSupabaseKey`）。
 
 ## 理由
 

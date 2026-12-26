@@ -22,13 +22,18 @@ Web 側で画像が変わったら、読むコミットを決めて取り込み�
 |---|---|
 | `ic_arrow_up.xml` | arrow-up |
 | `ic_book_open.xml` | book-open |
+| `ic_calendar_days.xml` | calendar-days |
 | `ic_chevron_left.xml` / `ic_chevron_right.xml` | chevron-left / chevron-right |
 | `ic_circle_play.xml` | circle-play |
 | `ic_description.xml` | file-text |
+| `ic_external_link.xml` | external-link |
+| `ic_help.xml` | circle-question-mark（Web での名前は CircleHelp） |
 | `ic_pause.xml` / `ic_play.xml` | pause / play |
 | `ic_place.xml` | map-pin |
 | `ic_search.xml` | search |
 | `ic_sort.xml` | arrow-up-down |
+| `ic_users.xml` | users |
+| `ic_yen.xml` | japanese-yen |
 
 そのほかのアイコン（`ic_check.xml`、`ic_expand_less.xml`、`ic_expand_more.xml`）は Material Icons（Apache License 2.0）。
 
