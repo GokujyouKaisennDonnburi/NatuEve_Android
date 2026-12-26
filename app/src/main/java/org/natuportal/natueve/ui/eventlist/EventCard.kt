@@ -23,7 +23,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -33,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
@@ -48,6 +46,8 @@ import coil3.compose.AsyncImage
 import kotlinx.datetime.LocalDate
 import org.natuportal.natueve.R
 import org.natuportal.natueve.domain.event.EventDisplayStatus
+import org.natuportal.natueve.ui.common.HostAvatar
+import org.natuportal.natueve.ui.common.StatusLabel
 import org.natuportal.natueve.ui.common.isLargeFontScale
 import org.natuportal.natueve.ui.theme.NatuEveTextStyles
 import org.natuportal.natueve.ui.theme.NatuEveTheme
@@ -221,7 +221,13 @@ private fun Host(event: EventCardUiModel, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        HostAvatar(name = hostName, avatarUrl = event.hostAvatarUrl)
+        HostAvatar(
+            name = hostName,
+            avatarUrl = event.hostAvatarUrl,
+            size = 18.dp,
+            colors = MaterialTheme.natuEveColors.avatar,
+            textStyle = NatuEveTextStyles.cardAvatar,
+        )
         MetaText(text = hostName)
     }
 }
@@ -253,36 +259,6 @@ private fun MetaText(text: String, modifier: Modifier = Modifier) {
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
     )
-}
-
-@Composable
-private fun HostAvatar(name: String, avatarUrl: String?, modifier: Modifier = Modifier) {
-    var failed by remember(avatarUrl) { mutableStateOf(false) }
-    val avatarModifier = modifier
-        .size(18.dp)
-        .clip(CircleShape)
-    if (avatarUrl == null || failed) {
-        // 画像が無いときは表示名の 1 文字目を出す（Web と同じ）。絵文字などを途中で切らないよう、コードポイントで取る
-        val initial = if (name.isEmpty()) "" else name.substring(0, name.offsetByCodePoints(0, 1))
-        val colors = MaterialTheme.natuEveColors.avatar
-        Surface(modifier = avatarModifier, color = colors.container, contentColor = colors.content) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = initial,
-                    style = NatuEveTextStyles.cardAvatar,
-                    maxLines = 1,
-                )
-            }
-        }
-    } else {
-        AsyncImage(
-            model = avatarUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            onError = { failed = true },
-            modifier = avatarModifier,
-        )
-    }
 }
 
 private val CARD_SHAPE = RoundedCornerShape(16.dp)

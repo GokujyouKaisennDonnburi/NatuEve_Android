@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import org.natuportal.natueve.R
 import org.natuportal.natueve.domain.event.EventSort
 import org.natuportal.natueve.ui.theme.NatuEveTextStyles
+import org.natuportal.natueve.ui.theme.PHRASE_LINE_BREAK
 import org.natuportal.natueve.ui.theme.natuEveColors
 
 // 一覧の見出しと中身（読み込み中・エラー・0 件・カード・続きの読み込み）

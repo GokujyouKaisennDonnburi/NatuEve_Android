@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import org.natuportal.natueve.R
 import org.natuportal.natueve.ui.theme.LabelColors
 import org.natuportal.natueve.ui.theme.NatuEveTextStyles
+import org.natuportal.natueve.ui.theme.PHRASE_LINE_BREAK
 import org.natuportal.natueve.ui.theme.natuEveColors
 
 // ヒーローのボタン（黄色いボタン・矢印・補助リンク・ドット・一時停止）

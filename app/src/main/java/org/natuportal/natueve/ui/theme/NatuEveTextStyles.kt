@@ -3,9 +3,13 @@ package org.natuportal.natueve.ui.theme
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+
+/** 文節の途中で折り返さない（Web の word-break: auto-phrase と同じ。API 33 以上で効く）。 */
+internal val PHRASE_LINE_BREAK = LineBreak.Simple.copy(wordBreak = LineBreak.WordBreak.Phrase)
 
 /**
  * Web の「文字の大きさ / 行の高さ」をそのまま持つ文字のスタイル。

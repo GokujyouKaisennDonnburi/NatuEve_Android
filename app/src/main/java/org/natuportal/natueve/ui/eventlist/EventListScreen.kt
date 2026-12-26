@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -37,23 +36,20 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
-import org.natuportal.natueve.R
 import org.natuportal.natueve.domain.event.EventDisplayStatus
 import org.natuportal.natueve.domain.event.EventSort
 import org.natuportal.natueve.domain.event.EventStatusFilter
 import org.natuportal.natueve.ui.SiteHeader
+import org.natuportal.natueve.ui.common.rememberWebUrlOpener
 import org.natuportal.natueve.ui.theme.NatuEveTheme
 import org.natuportal.natueve.ui.theme.leafPatternBackground
 import kotlin.math.roundToInt
@@ -236,23 +232,13 @@ private fun HeroAndControls(
     onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
-    val scope = rememberCoroutineScope()
-    val noAppText = stringResource(R.string.event_list_no_app_to_open)
     Column(modifier = modifier) {
         EventListHero(
             layout = layout,
             contentPadding = sideInsets,
             onShowEvents = scrollToSearch::invoke,
             onOpenComingSoon = onOpenComingSoon,
-            onOpenVideo = { url ->
-                try {
-                    uriHandler.openUri(url)
-                } catch (_: IllegalArgumentException) {
-                    // 開けるアプリが無い
-                    scope.launch { snackbarHostState.showSnackbar(noAppText) }
-                }
-            },
+            onOpenVideo = rememberWebUrlOpener(snackbarHostState),
             modifier = Modifier.fullBleed(screenWidth = layout.screenWidth, startPadding = startPadding),
         )
         EventListControls(
