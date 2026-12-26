@@ -224,7 +224,9 @@ $exitCode = 1
 $temporaryRoot = [System.IO.Path]::GetTempPath()
 $temporaryDirectory = Join-Path $temporaryRoot ($temporaryPrefix + [guid]::NewGuid().ToString('N'))
 $originalInputEncoding = $null
-$registered = @()
+# 登録の開始と完了。中断や通信エラーで、鍵とパスワードの組がそろわなくなった可能性を finally で判断する
+$registrationStarted = $false
+$registeredCount = 0
 $password = $null
 $keystoreBase64 = $null
 
@@ -294,11 +296,12 @@ try {
             @{ Name = $keystoreSecret; Value = $keystoreBase64 },
             @{ Name = $passwordSecret; Value = $password }
         )
+        $registrationStarted = $true
         foreach ($secret in $secrets) {
             [void](Invoke-CheckedTool -Description "$($secret.Name) の登録" -Path $gh `
                     -Arguments "secret set $($secret.Name) --repo $repository --env $environmentName" `
                     -InputBytes ([System.Text.Encoding]::ASCII.GetBytes($secret.Value)))
-            $registered += $secret.Name
+            $registeredCount++
             Write-Host "$($secret.Name) を登録しました。"
         }
     }
@@ -308,21 +311,23 @@ try {
     $exitCode = 0
 } catch {
     Write-Host "失敗: $($_.Exception.Message)" -ForegroundColor Red
-    if ($registered.Count -eq 1) {
-        Write-Host "$($registered[0]) だけが新しい値になり、組がそろっていません。-Replace を付けてやり直してください。" -ForegroundColor Red
-    }
 } finally {
     $password = $null
     $keystoreBase64 = $null
     if ($null -ne $originalInputEncoding) {
         [Console]::InputEncoding = $originalInputEncoding
     }
+    # Ctrl+C の後は Write-Host が例外になり、残りの後片付けが飛ぶことがあるので、[Console] に直接書く
     try {
         Remove-TemporaryDirectory -Path $temporaryDirectory
-        Write-Host '一時フォルダが残っていないことを確かめました。'
+        [Console]::WriteLine('一時フォルダが残っていないことを確かめました。')
     } catch {
         $exitCode = 1
-        Write-Host $_.Exception.Message -ForegroundColor Red
+        [Console]::WriteLine($_.Exception.Message)
+    }
+    # gh が失敗を返しても、GitHub には届いていることがある。完了を確かめられたもの以外は、そろっていないとみなす
+    if ($registrationStarted -and $registeredCount -lt 2) {
+        [Console]::WriteLine('警告: 登録の途中で止まりました。鍵とパスワードの組がそろっていない可能性があります。-Replace を付けてやり直してください。')
     }
 }
 
