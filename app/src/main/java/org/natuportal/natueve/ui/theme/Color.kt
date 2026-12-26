@@ -121,6 +121,7 @@ data class NatuEveColors(
     val comingSoon: Color,
     val eventLabels: EventLabelColors = EventLabelColors(),
     val hero: HeroColors = HeroColors(),
+    val detail: EventDetailColors,
 )
 
 /** 写真の上に重ねるラベルの色。写真の明るさはテーマで変わらないので、ライトとダークで同じにする。 */
@@ -153,6 +154,55 @@ data class HeroColors(
     val indicatorIcon: Color = Color(0xFF4F584B),
 )
 
+/** イベント詳細の色。 */
+@Immutable
+data class EventDetailColors(
+    val title: Color,
+    val body: Color,
+    /** 表の項目名など。 */
+    val label: Color,
+    val subText: Color,
+    val muted: Color,
+    /** 見出しの緑がかった文字。 */
+    val emphasis: Color,
+    val link: Color,
+    val border: Color,
+    val divider: Color,
+    val headerBorder: Color,
+    val headerDivider: Color,
+    /** 表の項目名の列など、わずかに面を分ける地の色。 */
+    val mutedSurface: Color,
+    val photoBackground: Color,
+    val iconTile: LabelColors,
+    val tag: LabelColors,
+    val selectedTab: LabelColors,
+    val required: LabelColors,
+    val optional: LabelColors,
+    val avatar: LabelColors,
+    val pdfIcon: LabelColors,
+    val externalReport: LabelColors,
+    val externalReportIconBackground: Color,
+    val externalReportButton: LabelColors,
+    val apply: ApplyBandColors,
+)
+
+/** イベント詳細の下に固定する、申し込みの帯の色。 */
+@Immutable
+data class ApplyBandColors(
+    val border: Color,
+    val shadow: Color,
+    val button: LabelColors,
+    val disabledButton: LabelColors,
+    val capacity: Color,
+    val remaining: Color,
+    val fewLeft: Color,
+    val full: Color,
+    val barTrack: Color,
+    val bar: Color,
+    /** 残りわずか・満員のときの、バーの右端の色。 */
+    val barFewLeft: Color,
+)
+
 internal val LightNatuEveColors = NatuEveColors(
     leafPattern = Color(0xFFEAEFE7),
     headerBorder = Color(0xFFE2E8F0),
@@ -176,6 +226,44 @@ internal val LightNatuEveColors = NatuEveColors(
     backToSearch = LabelColors(Color(0xFF4A661F), Color.White, Color.White),
     backToSearchShadow = Color(0x2E272E24),
     comingSoon = Color(0xFF94A3B8),
+    detail = EventDetailColors(
+        title = Color(0xFF0F172B),
+        body = Color(0xFF1D293D),
+        label = Color(0xFF314158),
+        subText = Color(0xFF45556C),
+        muted = Color(0xFF62748E),
+        emphasis = OnBrandGreen,
+        link = Color(0xFF3868A3),
+        border = Color(0xFFE2E8F0),
+        divider = Color(0xFFF1F5F9),
+        headerBorder = Color(0xFFE3E8DF),
+        headerDivider = Color(0xFFEEF2EA),
+        mutedSurface = Color(0xFFF8FAF6),
+        photoBackground = Color(0xFFF1F5F9),
+        iconTile = LabelColors(Color(0xFFE8F3D6), Color(0xFF3F6212)),
+        tag = LabelColors(Color.White, OnBrandGreen, BrandGreen),
+        selectedTab = LabelColors(Color(0xFF9ACA4A), OnBrandGreen),
+        required = LabelColors(Color(0xFFF8C568), Color(0xFF1D293D)),
+        optional = LabelColors(Color(0xFF9ACA4A), Color(0xFF1D293D)),
+        avatar = LabelColors(Color(0xFFF1F5F9), Color(0xFF45556C), Color(0xFFCAD5E2)),
+        pdfIcon = LabelColors(Color(0xFFFEF2F2), Color(0xFFFF6467)),
+        externalReport = LabelColors(Color(0xFFF0F9FF), Color(0xFF0084D1), Color(0xFFDFF2FE)),
+        externalReportIconBackground = Color.White,
+        externalReportButton = LabelColors(Color(0xFF85B7EB), OnBrandGreen),
+        apply = ApplyBandColors(
+            border = Color(0xFFDFE6D8),
+            shadow = Color(0x1F272E24),
+            button = LabelColors(Color(0xFF9ABD5A), Color(0xFF173315)),
+            disabledButton = LabelColors(Color(0xFFC5D9A3), Color(0xFF173315)),
+            capacity = Color(0xFF838C7D),
+            remaining = Color(0xFF3F6212),
+            fewLeft = Color(0xFFDE8F28),
+            full = Color(0xFFFB2C36),
+            barTrack = Color(0xFFF1F5F9),
+            bar = Color(0xFF9ABD5A),
+            barFewLeft = Color(0xFFF8C568),
+        ),
+    ),
 )
 
 internal val DarkNatuEveColors = NatuEveColors(
@@ -201,4 +289,42 @@ internal val DarkNatuEveColors = NatuEveColors(
     backToSearch = LabelColors(Color(0xFFA9D26C), OnBrandGreen, Color(0xFF141912)),
     backToSearchShadow = Color(0x66000000),
     comingSoon = Color(0xFFA8B1A2),
+    detail = EventDetailColors(
+        title = Color(0xFFF1F4EE),
+        body = Color(0xFFE3E8DF),
+        label = Color(0xFFCDD4C8),
+        subText = Color(0xFFB9C3B2),
+        muted = Color(0xFFA8B1A2),
+        emphasis = Color(0xFFD5E8B4),
+        link = Color(0xFF9CC4F2),
+        border = Color(0xFF3F4A3A),
+        divider = Color(0xFF333C2F),
+        headerBorder = Color(0xFF3F4A3A),
+        headerDivider = Color(0xFF333C2F),
+        mutedSurface = Color(0xFF2A3326),
+        photoBackground = Color(0xFF2A3326),
+        iconTile = LabelColors(Color(0xFF33421F), Color(0xFFC0DC92)),
+        tag = LabelColors(Color(0xFF1F261C), Color(0xFFD5E8B4), Color(0xFF6B8A3A)),
+        selectedTab = LabelColors(BrandGreen, OnBrandGreen),
+        required = LabelColors(Color(0xFFF8C568), Color(0xFF5A3714)),
+        optional = LabelColors(BrandGreen, OnBrandGreen),
+        avatar = LabelColors(Color(0xFF3A4A25), Color(0xFFD5E8B4), Color(0xFF6B8A3A)),
+        pdfIcon = LabelColors(Color(0xFF4A2424), Color(0xFFFF9A9C)),
+        externalReport = LabelColors(Color(0xFF1C2A33), Color(0xFF7CC4F0), Color(0xFF2F4656)),
+        externalReportIconBackground = Color(0xFF2A3D49),
+        externalReportButton = LabelColors(Color(0xFF85B7EB), OnBrandGreen),
+        apply = ApplyBandColors(
+            border = Color(0xFF3F4A3A),
+            shadow = Color(0x66000000),
+            button = LabelColors(Color(0xFF9ABD5A), Color(0xFF173315)),
+            disabledButton = LabelColors(Color(0xFF4F5F3A), Color(0xFFDCE6CC)),
+            capacity = Color(0xFFA8B1A2),
+            remaining = Color(0xFFB5DB7E),
+            fewLeft = Color(0xFFF8C568),
+            full = Color(0xFFFF8A8E),
+            barTrack = Color(0xFF3A4237),
+            bar = Color(0xFF9ABD5A),
+            barFewLeft = Color(0xFFF8C568),
+        ),
+    ),
 )

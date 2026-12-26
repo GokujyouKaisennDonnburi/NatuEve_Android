@@ -57,6 +57,7 @@ import kotlin.math.roundToInt
 /** 起動時に表示するイベント一覧画面。ViewModel は Koin から受け取る。 */
 @Composable
 fun EventListRoute(
+    onOpenEvent: (String) -> Unit,
     onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EventListViewModel = koinViewModel(),
@@ -67,6 +68,7 @@ fun EventListRoute(
     EventListScreen(
         uiState = uiState,
         actions = actions,
+        onOpenEvent = onOpenEvent,
         onOpenComingSoon = onOpenComingSoon,
         modifier = modifier,
     )
@@ -75,12 +77,14 @@ fun EventListRoute(
 /**
  * イベント一覧画面（Web の /event-list に当たる）。UiState を描き、操作を [actions] に伝えるだけ。
  *
+ * @param onOpenEvent カードを押した。引数はイベントの ID。
  * @param onOpenComingSoon まだ無い画面へのリンクを押した。
  */
 @Composable
 fun EventListScreen(
     uiState: EventListUiState,
     actions: EventListActions,
+    onOpenEvent: (String) -> Unit,
     onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -115,6 +119,7 @@ fun EventListScreen(
             gridState = gridState,
             scrollToSearch = scrollToSearch,
             snackbarHostState = snackbarHostState,
+            onOpenEvent = onOpenEvent,
             onOpenComingSoon = onOpenComingSoon,
         )
     }
@@ -134,6 +139,7 @@ private fun EventGrid(
     gridState: LazyGridState,
     scrollToSearch: ScrollToSearch,
     snackbarHostState: SnackbarHostState,
+    onOpenEvent: (String) -> Unit,
     onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -181,7 +187,7 @@ private fun EventGrid(
             fullWidthItem(key = "heading") {
                 ListHeading(uiState = uiState, layout = layout)
             }
-            eventListContent(uiState = uiState, actions = actions, layout = layout)
+            eventListContent(uiState = uiState, actions = actions, layout = layout, onOpenEvent = onOpenEvent)
         }
     }
 }
@@ -355,6 +361,7 @@ private fun EventListScreenPreview() {
                 loadMore = LoadMoreState.End,
             ),
             actions = PreviewActions,
+            onOpenEvent = {},
             onOpenComingSoon = {},
         )
     }

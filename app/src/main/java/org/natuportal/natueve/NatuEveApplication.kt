@@ -14,6 +14,7 @@ import org.natuportal.natueve.data.config.SupabaseConfig
 import org.natuportal.natueve.data.di.dataModule
 import org.natuportal.natueve.domain.event.TagNameNormalizer
 import org.natuportal.natueve.platform.NfkcTagNameNormalizer
+import org.natuportal.natueve.ui.eventdetail.EventDetailViewModel
 import org.natuportal.natueve.ui.eventlist.EventListViewModel
 
 private val appConfigModule = module {
@@ -30,6 +31,14 @@ private val appConfigModule = module {
 private val viewModelModule = module {
     single<TagNameNormalizer> { NfkcTagNameNormalizer }
     viewModel { EventListViewModel(get(), get()) }
+    viewModel { params ->
+        EventDetailViewModel(
+            eventId = params.get(),
+            webBaseUrl = BuildConfig.WEB_BASE_URL,
+            repository = get(),
+            savedStateHandle = get(),
+        )
+    }
 }
 
 class NatuEveApplication :

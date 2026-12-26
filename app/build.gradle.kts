@@ -53,6 +53,8 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".stg"
             buildConfigField("String", "API_BASE_URL", "\"https://natueve-api-stg.natuportal.org\"")
+            // 申し込みで開く Web のサイト
+            buildConfigField("String", "WEB_BASE_URL", "\"https://natueve-web-stg.natuportal.org\"")
             buildConfigField("String", "SUPABASE_URL", "\"https://mxtjfurilkrewjdwslxl.supabase.co\"")
             buildConfigField(
                 "String",
@@ -63,6 +65,8 @@ android {
         create("prod") {
             dimension = "environment"
             buildConfigField("String", "API_BASE_URL", "\"https://natueve-api.natuportal.org\"")
+            // 申し込みで開く Web のサイト
+            buildConfigField("String", "WEB_BASE_URL", "\"https://natueve-web.natuportal.org\"")
             buildConfigField("String", "SUPABASE_URL", "\"https://tpszowxdhvthxyqorvwr.supabase.co\"")
             buildConfigField(
                 "String",

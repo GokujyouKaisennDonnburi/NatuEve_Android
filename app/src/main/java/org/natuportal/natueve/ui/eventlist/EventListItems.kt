@@ -40,6 +40,7 @@ internal fun LazyGridScope.eventListContent(
     uiState: EventListUiState,
     actions: EventListActions,
     layout: EventListLayout,
+    onOpenEvent: (String) -> Unit,
 ) {
     when (val content = uiState.content) {
         EventListContent.Loading -> fullWidthItem(key = "loading") {
@@ -57,7 +58,11 @@ internal fun LazyGridScope.eventListContent(
                 }
             }
             items(items = content.events, key = { it.id }, contentType = { "event" }) { event ->
-                EventCard(event = event, modifier = Modifier.padding(bottom = layout.rowGap))
+                EventCard(
+                    event = event,
+                    onClick = { onOpenEvent(event.id) },
+                    modifier = Modifier.padding(bottom = layout.rowGap),
+                )
             }
             if (content.events.isNotEmpty()) {
                 fullWidthItem(key = "footer") {

@@ -37,6 +37,9 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,14 +58,16 @@ import org.natuportal.natueve.ui.theme.natuEveColors
 
 /**
  * イベントのカード。項目・並び・色・形は Web の EventThumbnailCard に合わせる。
- * 画面遷移はまだ無いので、押しても何もしない。
+ * 全体が 1 つのボタンで、中の文字はまとめて読み上げる。
  */
 @Composable
-fun EventCard(event: EventCardUiModel, modifier: Modifier = Modifier) {
+fun EventCard(event: EventCardUiModel, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.natuEveColors
     OutlinedCard(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
+            .semantics { role = Role.Button }
             .dropShadow(
                 CARD_SHAPE,
                 Shadow(radius = 12.dp, color = colors.cardShadow, offset = DpOffset(0.dp, 4.dp)),
@@ -281,6 +286,7 @@ private fun EventCardPreview() {
                 hostAvatarUrl = null,
                 thumbnailUrl = null,
             ),
+            onClick = {},
             modifier = Modifier.padding(16.dp),
         )
     }

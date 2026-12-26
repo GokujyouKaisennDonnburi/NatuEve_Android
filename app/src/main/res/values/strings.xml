@@ -84,6 +84,86 @@
         <item>日</item>
     </string-array>
 
+    <!-- イベント詳細（文言は Web の /event/[id] に合わせる） -->
+    <string name="event_detail_back">イベント一覧にもどる</string>
+    <string name="event_detail_loading">イベントを読み込み中…</string>
+    <string name="event_detail_error">イベントを読み込めませんでした。</string>
+    <string name="event_detail_error_server">しばらく待ってからもう一度お試しください。</string>
+    <string name="event_detail_reload">再読み込み</string>
+    <string name="event_detail_not_found">イベントが見つかりません。</string>
+    <string name="event_detail_not_found_description">イベントが削除された可能性があります。</string>
+    <string name="event_detail_cancelled">このイベントは削除されました。</string>
+    <string name="event_detail_image">イベント画像</string>
+    <string name="event_detail_tab_detail">詳細</string>
+    <string name="event_detail_tab_report">活動レポート</string>
+    <string name="event_detail_overview">イベント概要</string>
+    <string name="event_detail_info">イベント詳細</string>
+    <string name="event_detail_attachments">添付資料</string>
+    <string name="event_detail_host">主催者</string>
+    <string name="event_detail_host_unset">未設定</string>
+    <string name="event_detail_start">開催日時</string>
+    <string name="event_detail_end">終了日時</string>
+    <string name="event_detail_deadline">申込期限</string>
+    <string name="event_detail_location">開催場所</string>
+    <string name="event_detail_cost">参加費</string>
+    <string name="event_detail_capacity">定員</string>
+    <string name="event_detail_items">持ち物</string>
+    <string name="event_detail_none">なし</string>
+    <string name="event_detail_unknown">—</string>
+    <string name="event_detail_item_required">必須</string>
+    <string name="event_detail_item_optional">任意</string>
+    <string name="event_detail_free">無料</string>
+    <string name="event_detail_yen">%1$s円</string>
+    <string name="event_detail_cost_with_category">%1$s：%2$s</string>
+    <string name="event_detail_no_capacity">定員なし</string>
+    <string name="event_detail_people">%1$d名</string>
+    <string name="event_detail_capacity_with_remaining">%1$d名（残り%2$d名）</string>
+    <string name="event_detail_open">開く</string>
+    <string name="event_detail_date">%1$d年%2$d月%3$d日</string>
+    <string name="event_detail_date_time">%1$s %2$s</string>
+
+    <!-- イベント詳細の「活動レポートとは」 -->
+    <string name="report_help_title">活動レポートとは</string>
+    <string name="report_help_body">イベントの開催後に、主催者が当日の様子や活動の成果を写真や文章などで報告するものです。参加しなかった人も、どんな活動だったかを後から見られます。</string>
+    <string name="report_help_faq">よくある質問で詳しく見る</string>
+
+    <!-- イベント詳細の活動レポート -->
+    <string name="report_heading">活動レポート</string>
+    <string name="report_posted_at">投稿日時 %1$s</string>
+    <string name="report_no_content">レポート本文はありません。</string>
+    <string name="report_image">レポート画像</string>
+    <string name="report_image_previous">前の画像</string>
+    <string name="report_image_next">次の画像</string>
+    <string name="report_image_page">%1$d / %2$d</string>
+    <string name="report_loading">活動レポートを読み込み中…</string>
+    <string name="report_error">活動レポートを読み込めませんでした。</string>
+    <string name="report_external_title">レポートは主催者のサイトで公開されています</string>
+    <string name="report_external_url">%1$s ／ ブラウザで開きます</string>
+    <string name="report_external_open">レポートを読む</string>
+    <string name="report_preview_badge_before">開催後に公開</string>
+    <string name="report_preview_badge_after">投稿待ち</string>
+    <string name="report_preview_title_before">このイベントの活動レポートは、開催後にここで公開されます</string>
+    <string name="report_preview_title_after">活動レポートは主催者の投稿待ちです</string>
+    <string name="report_preview_body">イベントが終わると、主催者が当日の様子や活動の成果を報告します。参加しなかった人も、どんな活動だったかを後から見られます。</string>
+    <string name="report_preview_photo_title">当日の写真</string>
+    <string name="report_preview_photo_body">活動の様子を写真で見られます。</string>
+    <string name="report_preview_result_title">活動の内容と成果</string>
+    <string name="report_preview_result_body">何をして、どんな成果があったか（例：捕獲した数、見られた生き物）。</string>
+    <string name="report_preview_file_title">記録・資料</string>
+    <string name="report_preview_file_body">配布資料や記録をPDFで見られます。</string>
+
+    <!-- イベント詳細の申し込みの帯 -->
+    <string name="apply_button">参加を申し込む</string>
+    <string name="apply_button_external">外部サイトから申し込む</string>
+    <string name="apply_button_full">現在満員です</string>
+    <string name="apply_button_closed">受付終了</string>
+    <string name="apply_opens_browser">%1$s（ブラウザで開きます）</string>
+    <string name="apply_capacity">定員%1$d名</string>
+    <string name="apply_remaining">残り%1$d名</string>
+    <string name="apply_full">満員</string>
+    <string name="apply_current">現在%1$d名</string>
+    <string name="apply_progress">参加状況</string>
+
     <!-- 絞り込みのシート -->
     <string name="filter_sheet_clear">クリア</string>
     <string name="filter_sheet_apply">絞り込み</string>
