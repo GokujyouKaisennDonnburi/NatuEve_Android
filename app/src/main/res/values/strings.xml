@@ -2,7 +2,6 @@
 <resources>
     <!-- イベント一覧（文言は Web の /event-list に合わせる） -->
     <string name="event_list_heading">自然・生き物のイベント</string>
-    <string name="event_list_intro">なちゅいべは、生き物観察会や自然観察、釣り、保全活動など、自然に関わるイベントを探して申し込めるサイトです。</string>
     <string name="event_list_search_placeholder">キーワード・主催者名・場所で探す（例: ホタル、干潟）</string>
     <string name="event_list_search">検索</string>
     <string name="event_list_region">地域</string>
@@ -57,6 +56,9 @@
     <string name="hero_next">次の案内</string>
     <string name="hero_pause">自動切り替えを停止</string>
     <string name="hero_resume">自動切り替えを再開</string>
+
+    <!-- まだ無い画面の代わり（文言は Web の /coming-soon に合わせる） -->
+    <string name="coming_soon">Coming Soon</string>
 
     <!-- イベントカード -->
     <string name="event_card_host_default">名無しのゲンゴロウ</string>

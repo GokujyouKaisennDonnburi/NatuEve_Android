@@ -8,11 +8,16 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
+import org.natuportal.natueve.ui.comingsoon.ComingSoonScreen
 import org.natuportal.natueve.ui.eventlist.EventListRoute
 
 /** 起動時に表示するイベント一覧画面。 */
 @Serializable
 private data object EventListKey : NavKey
+
+/** まだ無い画面へのリンクから開く Coming Soon 画面。どのリンクからも同じものを使う。 */
+@Serializable
+private data object ComingSoonKey : NavKey
 
 @Composable
 fun NatuEveApp() {
@@ -28,7 +33,15 @@ fun NatuEveApp() {
         ),
         entryProvider = entryProvider {
             entry<EventListKey> {
-                EventListRoute()
+                EventListRoute(
+                    onOpenComingSoon = {
+                        // 画面が切り替わる前にもう一度押されても、二重に積まない
+                        if (backStack.lastOrNull() != ComingSoonKey) backStack.add(ComingSoonKey)
+                    },
+                )
+            }
+            entry<ComingSoonKey> {
+                ComingSoonScreen()
             }
         },
     )

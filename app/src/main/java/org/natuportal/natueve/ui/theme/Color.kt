@@ -118,6 +118,7 @@ data class NatuEveColors(
     val noImageLogo: LabelColors,
     val backToSearch: LabelColors,
     val backToSearchShadow: Color,
+    val comingSoon: Color,
     val eventLabels: EventLabelColors = EventLabelColors(),
     val hero: HeroColors = HeroColors(),
 )
@@ -174,6 +175,7 @@ internal val LightNatuEveColors = NatuEveColors(
     noImageLogo = LabelColors(Color.White, Color(0xFF131212), Color(0xFFC0DC92)),
     backToSearch = LabelColors(Color(0xFF4A661F), Color.White, Color.White),
     backToSearchShadow = Color(0x2E272E24),
+    comingSoon = Color(0xFF94A3B8),
 )
 
 internal val DarkNatuEveColors = NatuEveColors(
@@ -198,4 +200,5 @@ internal val DarkNatuEveColors = NatuEveColors(
     noImageLogo = LabelColors(Color(0xFFF1F4EE), Color(0xFF131212), Color(0xFF6B8A3A)),
     backToSearch = LabelColors(Color(0xFFA9D26C), OnBrandGreen, Color(0xFF141912)),
     backToSearchShadow = Color(0x66000000),
+    comingSoon = Color(0xFFA8B1A2),
 )

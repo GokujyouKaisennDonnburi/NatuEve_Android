@@ -41,14 +41,16 @@ import org.natuportal.natueve.ui.theme.natuEveColors
  *
  * @param contentPadding 左右の安全領域。背景の絵はこの下まで広げる。
  * @param onShowEvents 「イベント一覧を見る」を押した。
- * @param onOpenUrl Web のページや動画を開く。
+ * @param onOpenComingSoon まだ無い画面へのリンク（説明を読む・イベントを投稿する）を押した。
+ * @param onOpenVideo 動画の URL を開く。
  */
 @Composable
 internal fun EventListHero(
     layout: EventListLayout,
     contentPadding: PaddingValues,
     onShowEvents: () -> Unit,
-    onOpenUrl: (String) -> Unit,
+    onOpenComingSoon: () -> Unit,
+    onOpenVideo: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var slide by rememberSaveable { mutableStateOf(HeroSlide.PARTICIPANT) }
@@ -78,20 +80,24 @@ internal fun EventListHero(
             HeroPrimaryRow(
                 slide = slide,
                 layout = layout,
-                onPrimaryClick = { it.primaryUrl?.let(onOpenUrl) ?: onShowEvents() },
+                onPrimaryClick = {
+                    when (it) {
+                        HeroSlide.PARTICIPANT -> onShowEvents()
+                        HeroSlide.ORGANIZER -> onOpenComingSoon()
+                    }
+                },
                 onPrevious = { slide = slide.previous() },
                 onNext = { slide = slide.next() },
                 modifier = Modifier.padding(top = if (layout.isDesktop) 4.dp else 10.dp),
             )
             HeroLinks(
                 slide = slide,
-                onOpenUrl = onOpenUrl,
+                onOpenGuide = onOpenComingSoon,
+                onOpenVideo = onOpenVideo,
                 // 押せる範囲（48dp）は見た目（44dp）より上下に 2dp ずつ大きいので、その分を引く
-                modifier = Modifier.padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = layout.heroLinksGap,
-                ),
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(top = layout.heroLinksGap),
             )
         }
         HeroIndicator(
@@ -178,7 +184,8 @@ private fun EventListHeroPreview() {
             layout = eventListLayout(width = 412.dp, height = 915.dp, horizontalInsets = 0.dp),
             contentPadding = PaddingValues(),
             onShowEvents = {},
-            onOpenUrl = {},
+            onOpenComingSoon = {},
+            onOpenVideo = {},
         )
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
+import org.natuportal.natueve.ui.common.isCompactWidth
 
 /** 画面の形ごとの並べ方。境目は Web（Tailwind の `sm` と globals.css の `desktop`）に合わせる。 */
 internal enum class ScreenShape {
@@ -44,7 +45,7 @@ internal data class EventListLayout(
  */
 internal fun eventListLayout(width: Dp, height: Dp, horizontalInsets: Dp): EventListLayout {
     val shape = when {
-        width < 640.dp -> ScreenShape.COMPACT
+        isCompactWidth(width) -> ScreenShape.COMPACT
         width.value / height.value >= DESKTOP_ASPECT_RATIO -> ScreenShape.DESKTOP
         else -> ScreenShape.MEDIUM
     }
