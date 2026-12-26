@@ -63,6 +63,7 @@
     <!-- イベントカード -->
     <string name="event_card_host_default">名無しのゲンゴロウ</string>
     <string name="event_card_no_image">写真はありません</string>
+    <string name="event_card_image_failed">写真を読み込めませんでした</string>
     <string name="event_card_more_tags">+%1$d</string>
     <string name="event_card_weekday">（%1$s）</string>
     <string name="event_status_open">受付中</string>

@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
@@ -113,15 +114,23 @@ fun EventCard(event: EventCardUiModel, modifier: Modifier = Modifier) {
 
 @Composable
 private fun EventThumbnail(event: EventCardUiModel, modifier: Modifier = Modifier) {
-    // 読み込みに失敗した写真は「写真なし」にする。URL が変わったらもう一度読む
+    // 読み込みに失敗した写真は、写真が無いときと同じ見た目で文だけ変える。URL が変わったらもう一度読む
     var failed by remember(event.thumbnailUrl) { mutableStateOf(false) }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(THUMBNAIL_ASPECT_RATIO),
     ) {
-        if (event.thumbnailUrl == null || failed) {
-            NoImage(modifier = Modifier.fillMaxSize())
+        if (event.thumbnailUrl == null) {
+            PhotoPlaceholder(
+                text = stringResource(R.string.event_card_no_image),
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else if (failed) {
+            PhotoPlaceholder(
+                text = stringResource(R.string.event_card_image_failed),
+                modifier = Modifier.fillMaxSize(),
+            )
         } else {
             AsyncImage(
                 model = event.thumbnailUrl,
@@ -145,9 +154,9 @@ private fun EventThumbnail(event: EventCardUiModel, modifier: Modifier = Modifie
     }
 }
 
-// 壊れた画像のマークはエラーに見えるので、ロゴと文で写真が無いことを伝える（Web の EventNoImage）
+// 壊れた画像のマークは使わず、ロゴと文で写真を出せないことを伝える（見た目は Web の EventNoImage）
 @Composable
-private fun NoImage(modifier: Modifier = Modifier) {
+private fun PhotoPlaceholder(text: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.natuEveColors
     Column(
         // 上の余白は、写真の上に重ねるラベルと重ならないようにするため
@@ -172,9 +181,11 @@ private fun NoImage(modifier: Modifier = Modifier) {
             )
         }
         Text(
-            text = stringResource(R.string.event_card_no_image),
+            text = text,
             style = NatuEveTextStyles.cardNoImage,
             color = colors.noImage.content,
+            // 文字が大きいと折り返すので、2 行目も中央にそろえる
+            textAlign = TextAlign.Center,
         )
     }
 }
