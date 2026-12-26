@@ -42,6 +42,7 @@
 - アプリを起動し直すたびに画像を取り直すので、通信量が増え、表示が少し遅くなる。
 - 画像の通信も本文をログに出さない（Ktor の Logging プラグインは入れない。ADR-0003）。
 - 新しく `ImageLoader` を作るときは、必ず `diskCache(null)` にする。
+- 写真の配信ドメイン（stg `assets-dev.natuportal.org`、prod `assets.natuportal.org`）は、最小 TLS を 1.2 にする。1.3 限定にすると Android 8〜9 で写真が出ない（標準の TLS が 1.3 を既定で使うのは Android 10 から。#45）。設定は Cloudflare にあり、このリポジトリには無い。
 
 ## 検討した代替案
 
