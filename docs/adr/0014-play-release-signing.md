@@ -34,6 +34,7 @@ Play に出すには、署名した AAB が要る。鍵を失くす・漏らす�
 
 ### トレードオフ・制約
 - `release.yml` に渡した鍵は、ビルド中に動く Gradle のプラグインからは読める。依存を増やすときの確認（ADR-0008）が前提になる。
+- 人の判断で、実行した本人も承認できる設定にした（2026-12-27）。`main` への変更は必ず PR を通るが、PR の承認は 0 人でよいので、承認者 1 人で `release.yml` の変更から承認まで進められる。変更は PR に、承認は実行の履歴に残る。
 - キャッシュが無いので、毎回最初からビルドする。
 - `production` という Environment が無いままワークフローを動かすと、GitHub が保護の無い Environment を自動で作る（[公式](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)）。先に人が作る。スクリプトも、保護を確かめてからでないと登録しない。
 - ADR-0006 の「署名は今回の範囲外」「本物のキーは `local.properties` に要る」は、この ADR で変わった（公開キーは環境変数 `SUPABASE_PROD_PUBLISHABLE_KEY` でも渡せる）。

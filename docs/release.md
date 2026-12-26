@@ -3,6 +3,7 @@
 署名付きの AAB を GitHub Actions で作り、Play Console に手で提出する。理由は [ADR-0014](./adr/0014-play-release-signing.md)、Secret の一覧は [github-settings.md](./github-settings.md)。
 
 - **鍵の登録と Environment の設定は人が行う。** AI に本物の鍵・パスワード・公開キーを渡さない。
+- **Environment の設定と Secret の登録には、リポジトリの管理者（admin）の権限が要る**（公式: [Environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)、[Secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)）。
 - 鍵・パスワード・公開キーを、Git・Issue・PR・チャットに貼らない。
 - Play Console のメニューの名前は 2026-12-27 に公式ヘルプで確かめた。画面が違うときは、公式ヘルプを見る。
 
@@ -109,6 +110,8 @@ gh secret set SUPABASE_PROD_PUBLISHABLE_KEY --env production --repo GokujyouKais
 |---|---|
 | ワークフローがスキップされる | `main` 以外で実行している。`main` を選び直す |
 | `Missing environment variables: ANDROID_KEYSTORE_PASSWORD` | Secret が足りない。1-2 の登録をやり直す（片方だけあるなら `-Replace`） |
+| `keystore password was incorrect` | 鍵とパスワードの組がそろっていない（登録の途中で止まったときなど）。`-Replace` を付けて 1-2 をやり直し、両方を新しくする。提出したことがあれば 5 の 3 以降も行う |
+| スクリプトが「登録の途中で止まりました」と警告する | 同上。GitHub には片方だけ届いていることがある |
 | `supabase.prod.publishableKey is empty` | 1-3 の公開キーを登録する |
 | スクリプトが「すでに登録されています」で止まる | 上書きを防いでいる。本当に置き換えるときだけ 5 を行う |
 | スクリプトが「設定が足りません」で止まる | 1-1 の表のとおりに Environment を直す |
