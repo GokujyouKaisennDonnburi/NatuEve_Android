@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
@@ -30,7 +29,7 @@ import org.natuportal.natueve.domain.event.EventSort
 import org.natuportal.natueve.ui.theme.NatuEveTextStyles
 import org.natuportal.natueve.ui.theme.natuEveColors
 
-// 一覧の見出しと中身（読み込み中・エラー・0 件・カード・続きの読み込み・サイトの説明）
+// 一覧の見出しと中身（読み込み中・エラー・0 件・カード・続きの読み込み）
 
 internal fun LazyGridScope.fullWidthItem(key: String, content: @Composable () -> Unit) {
     item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) { content() }
@@ -53,10 +52,7 @@ internal fun LazyGridScope.eventListContent(
         is EventListContent.Loaded -> {
             if (content.events.isEmpty()) {
                 fullWidthItem(key = "empty") {
-                    CenteredText(
-                        text = stringResource(R.string.event_list_empty),
-                        modifier = Modifier.padding(vertical = 32.dp),
-                    )
+                    EmptyText(modifier = Modifier.padding(vertical = 32.dp))
                 }
             }
             items(items = content.events, key = { it.id }, contentType = { "event" }) { event ->
@@ -67,30 +63,19 @@ internal fun LazyGridScope.eventListContent(
                     LoadMoreFooter(state = uiState.loadMore, onRetry = actions::onLoadMore)
                 }
             }
-            // サイトの説明は、続きが無くなったときに一覧の最後に置く
-            if (uiState.loadMore == LoadMoreState.End) {
-                fullWidthItem(key = "intro") {
-                    CenteredText(
-                        text = stringResource(R.string.event_list_intro),
-                        modifier = Modifier.padding(top = 16.dp, bottom = 24.dp),
-                    )
-                }
-            }
         }
     }
 }
 
 @Composable
-private fun CenteredText(text: String, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Text(
-            text = text,
-            style = NatuEveTextStyles.listIntro.copy(lineBreak = PHRASE_LINE_BREAK),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 880.dp),
-        )
-    }
+private fun EmptyText(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.event_list_empty),
+        style = NatuEveTextStyles.listEmpty.copy(lineBreak = PHRASE_LINE_BREAK),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 /** 見出しと、件数・選んでいる並び順。スマホの幅では件数を見出しの下の行に置く（Web と同じ）。 */

@@ -2,7 +2,6 @@
 <resources>
     <!-- イベント一覧（文言は Web の /event-list に合わせる） -->
     <string name="event_list_heading">自然・生き物のイベント</string>
-    <string name="event_list_intro">なちゅいべは、生き物観察会や自然観察、釣り、保全活動など、自然に関わるイベントを探して申し込めるサイトです。</string>
     <string name="event_list_search_placeholder">キーワード・主催者名・場所で探す（例: ホタル、干潟）</string>
     <string name="event_list_search">検索</string>
     <string name="event_list_region">地域</string>

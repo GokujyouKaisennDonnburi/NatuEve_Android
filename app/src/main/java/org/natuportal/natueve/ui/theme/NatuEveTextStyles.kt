@@ -34,7 +34,7 @@ internal object NatuEveTextStyles {
     val listCount = webTextStyle(size = 16.sp, lineHeight = 22.sp, weight = FontWeight.Bold)
     val listCountDesktop = webTextStyle(size = 18.sp, lineHeight = 22.sp, weight = FontWeight.Bold)
     val listSort = webTextStyle(size = 14.sp, lineHeight = 22.sp)
-    val listIntro = webTextStyle(size = 14.sp, lineHeight = 24.sp)
+    val listEmpty = webTextStyle(size = 14.sp, lineHeight = 24.sp)
 
     val cardDate = webTextStyle(size = 22.sp, lineHeight = 26.sp, weight = FontWeight.Bold)
     val cardWeekday = webTextStyle(size = 12.sp, lineHeight = 18.sp)
