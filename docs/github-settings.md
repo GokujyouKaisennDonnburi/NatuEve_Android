@@ -1,28 +1,38 @@
 # GitHub に登録するキーと環境変数
 
-GitHub（Settings → Secrets and variables → Actions）に登録するものをまとめる。
+GitHub に登録するものをまとめる。
 キーの値そのものは、この文書・Issue・PR・チャットに書かない。
 
-## 今、登録が必要なもの
+## CI（`ci.yml`）に必要なもの
 
-**無い。** 2026-12-21 時点で、Secrets も Variables も登録していない。
+**無い。** 静的解析・テスト・stg のビルドは、公開キーも鍵も空のまま動く。使うトークンは GitHub が自動で渡す `GITHUB_TOKEN` だけ（権限は `contents: read`）。
 
-- CI（`.github/workflows/ci.yml`）は静的解析・テスト・stg debug のビルドを行い、`main` への push 時のみ未署名の stg release のビルドも行う。どちらも公開キーが空でもビルドできるので、キーは要らない
-- CI が使うトークンは GitHub が自動で渡す `GITHUB_TOKEN` だけ（権限は `contents: read`）。登録は不要
+## Release（`release.yml`）に必要なもの
 
-## 将来、登録する予定のもの（未実装）
+**Environment `production` の Secret** に登録する。リポジトリの Secret には入れない（どのブランチのワークフローからも読めるため）。理由は [ADR-0014](./adr/0014-play-release-signing.md)、Environment の設定と登録の手順は [release.md](./release.md)。
 
-release を CI で作る・配布するときに必要になる。**今のビルドは `local.properties` からしか読まない**ので、登録するときは、ビルドが環境変数からも読めるようにする作業（Issue）を先に行う。名前は実装時に決め直してよい。
-
-| 種類 | 名前（案） | 中身 | 使う場面 |
+| 種類 | 名前 | 中身 | 登録のしかた |
 |---|---|---|---|
-| Secret | `SUPABASE_PROD_PUBLISHABLE_KEY` | prod の Supabase 公開キー | prodRelease のビルド |
-| Secret | `SUPABASE_STG_PUBLISHABLE_KEY` | stg の Supabase 公開キー | stg のビルドで認証まで確かめるとき |
-| Secret | `ANDROID_KEYSTORE_BASE64` | アップロード鍵のキーストアを Base64 にしたもの | 署名付き release のビルド |
-| Secret | `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` | キーストアのパスワード、鍵の別名、鍵のパスワード | 同上 |
+| Secret | `ANDROID_KEYSTORE_BASE64` | アップロード鍵のキーストア（PKCS12）を Base64 にしたもの | `scripts/create-upload-key.ps1` |
+| Secret | `ANDROID_KEYSTORE_PASSWORD` | キーストアのパスワード（鍵のパスワードも同じ） | 同上 |
+| Secret | `SUPABASE_PROD_PUBLISHABLE_KEY` | prod の Supabase 公開キー | `gh secret set`（プロンプトに貼る） |
 
+- 登録は人が行う。2026-12-27 時点では、Environment も Secret もまだ作っていない
 - 公開キー（publishable key）は秘密ではないが、Git に入れない方針なので Secret に置く
-- 署名鍵はアプリにも Git にも入れない。Secret に置けるのは、Play App Signing を使う場合のアップロード鍵だけにする（配布の方式は、決めるときに ADR を書く）
+- 鍵の別名は `upload` で、秘密ではないので `release.yml` に直接書く
+- 置いてよい署名鍵はアップロード鍵だけ。利用者に届くアプリの署名鍵は Google が持つ（Play App Signing）
+
+### Gradle が読む環境変数
+
+`release.yml` が Secret から作って渡す。手元で設定する必要は無い。
+
+| 名前 | 中身 |
+|---|---|
+| `ANDROID_KEYSTORE_FILE` | 一時フォルダに書き出したキーストアのパス |
+| `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` | 上のパスワードと別名 |
+| `SUPABASE_PROD_PUBLISHABLE_KEY` | prod の公開キー。`local.properties` より優先する |
+
+`ANDROID_` の 3 つがすべて空なら prodRelease は未署名になり、一部だけなら足りない名前を出して止まる。
 
 ## 登録してはいけないもの
 
@@ -31,5 +41,5 @@ release を CI で作る・配布するときに必要になる。**今のビル
 ## 登録・変更のしかた
 
 - 登録と変更は人が行う（AI にキーの値を渡さない）
-- `gh secret set <名前>` を実行し、値はプロンプトに貼る（コマンドの引数やシェルの履歴に残さない）
+- 公開キーは `gh secret set <名前> --env production` を実行し、値はプロンプトに貼る（コマンドの引数やシェルの履歴に残さない）
 - 登録・削除したら、この文書の表を更新する
