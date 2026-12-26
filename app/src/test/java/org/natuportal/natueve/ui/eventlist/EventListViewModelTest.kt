@@ -12,12 +12,14 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.natuportal.natueve.domain.event.ConditionFilterLabel
+import org.natuportal.natueve.domain.event.EventDetailResult
 import org.natuportal.natueve.domain.event.EventDisplayStatus
 import org.natuportal.natueve.domain.event.EventFetchError
 import org.natuportal.natueve.domain.event.EventFetchException
 import org.natuportal.natueve.domain.event.EventHost
 import org.natuportal.natueve.domain.event.EventListQuery
 import org.natuportal.natueve.domain.event.EventPage
+import org.natuportal.natueve.domain.event.EventReportResult
 import org.natuportal.natueve.domain.event.EventRepository
 import org.natuportal.natueve.domain.event.EventSort
 import org.natuportal.natueve.domain.event.EventStatusFilter
@@ -329,5 +331,9 @@ class EventListViewModelTest {
         }
 
         override suspend fun fetchTags(): List<Tag> = tags
+
+        override suspend fun fetchEventDetail(eventId: String): EventDetailResult = error("一覧では使わない")
+
+        override suspend fun fetchEventReport(eventId: String): EventReportResult = error("一覧では使わない")
     }
 }
