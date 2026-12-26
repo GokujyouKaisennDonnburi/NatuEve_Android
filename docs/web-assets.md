@@ -14,6 +14,26 @@ Web 側で画像が変わったら、読むコミットを決めて取り込み�
 | `web_logo.png` | `src/assets/images/NatuEve_logo.png` | 1024px（1.4MB）を 192px に縮小 |
 | `web_leaf_pattern.png` | `public/images/bg_common_01.png` | 柄の 1 周期（左上の 347px 四方）を切り出し、葉の濃さだけを透明度として残した。色は `ui/theme/Color.kt` の `leafPattern` で付ける |
 
+## アプリのアイコン
+
+元の画像は Web の `src/assets/images/NatuEve_logo.png`（1024px。コミットは上と同じ）。stg と prod で同じものを使う。
+
+| アプリのファイル | 内容 |
+|---|---|
+| `app/src/main/res/mipmap-anydpi/ic_launcher.xml` | アダプティブアイコン（背景・前景・単色） |
+| `app/src/main/res/drawable/ic_launcher_foreground.xml` | 鳥とチケットのベクター。前景と単色で共用する |
+| `app/src/main/res/values/colors.xml` | 背景 `#FFFFFF`、鳥 `#131313`（元の画像の不透明な部分の中央値） |
+| `docs/store/play_icon_512.png` | Google Play のストア用（512px、白背景、角丸・影なし）。APK には入らない |
+
+加工のしかた:
+
+1. 透明度（0〜255）が 128 未満の部分は影なので落とす。
+2. 4 倍に拡大し、輪郭のぎざぎざを消すために半径 6px（元の画像で 1.5px）のガウスぼかしをかけ、透明度 128 の線を potrace（potracer。`turdsize=20`、`alphamax=1.0`、`opttolerance=1`）でベクターにする。
+3. 鳥とチケットを囲む四角形の中心（元の画像の 511.5, 511.5）をアイコンの中心に合わせ、全体が直径 66dp の円に収まる大きさにする。
+4. ストア用は、同じベクターの中央 72dp（端末で見える範囲）を 512px に描いたもの。
+
+元の画像との輪郭のずれは、1024px の元の画像で 1px 未満。
+
 ## アイコン（`app/src/main/res/drawable/`）
 
 次のアイコンは、Web が使っている [Lucide](https://lucide.dev/) v0.525.0 の SVG をベクター drawable に書き直したもの。ライブラリは足していない。
