@@ -69,8 +69,8 @@ internal fun ApiEventSummary.toDomainOrNull(): EventSummary? {
 /** タグ一覧 API の応答をドメインのモデルに変える。 */
 internal fun TagListResponse.toDomain(): List<Tag> = tags.orEmpty().mapNotNull { it.toDomainOrNull() }
 
-private fun TagResponse.toDomainOrNull(): Tag? =
+internal fun TagResponse.toDomainOrNull(): Tag? =
     id?.takeIf { it.isNotBlank() }?.let { Tag(id = it, name = name.orEmpty()) }
 
-private fun String?.toInstantOrNull(): Instant? =
+internal fun String?.toInstantOrNull(): Instant? =
     this?.takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it) }.getOrNull() }

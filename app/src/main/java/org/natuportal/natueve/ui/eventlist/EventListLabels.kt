@@ -11,7 +11,6 @@ import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
 import org.natuportal.natueve.R
 import org.natuportal.natueve.domain.event.ConditionFilterLabel
-import org.natuportal.natueve.domain.event.EventDisplayStatus
 import org.natuportal.natueve.domain.event.EventFetchError
 import org.natuportal.natueve.domain.event.EventSort
 import org.natuportal.natueve.domain.event.EventStatusFilter
@@ -48,18 +47,9 @@ internal fun EventStatusFilter.text(): String = when (this) {
 }
 
 @Composable
-internal fun EventDisplayStatus.text(): String = when (this) {
-    EventDisplayStatus.OPEN -> stringResource(R.string.event_status_open)
-    EventDisplayStatus.FEW_LEFT -> stringResource(R.string.event_status_few_left)
-    EventDisplayStatus.ENDED_REGISTRATION -> stringResource(R.string.event_status_ended_registration)
-    EventDisplayStatus.ONGOING -> stringResource(R.string.event_status_ongoing)
-    EventDisplayStatus.CLOSED -> stringResource(R.string.event_status_closed)
-}
-
-@Composable
 internal fun EventFetchError.text(): String = when (this) {
-    EventFetchError.NETWORK -> stringResource(R.string.event_list_error_network)
-    EventFetchError.RATE_LIMITED -> stringResource(R.string.event_list_error_rate_limited)
+    EventFetchError.NETWORK -> stringResource(R.string.fetch_error_network)
+    EventFetchError.RATE_LIMITED -> stringResource(R.string.fetch_error_rate_limited)
     EventFetchError.SERVER -> stringResource(R.string.event_list_error_server)
 }
 

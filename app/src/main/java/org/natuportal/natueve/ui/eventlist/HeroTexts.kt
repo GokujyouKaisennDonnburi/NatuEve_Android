@@ -23,13 +23,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.natuportal.natueve.R
 import org.natuportal.natueve.ui.theme.NatuEveTextStyles
+import org.natuportal.natueve.ui.theme.PHRASE_LINE_BREAK
 import org.natuportal.natueve.ui.theme.natuEveColors
 
 @Composable
@@ -116,9 +116,6 @@ private const val DESCRIPTION_MIN_FONT_SIZE = 12f
 private const val DESCRIPTION_MAX_FONT_SIZE = 14f
 private const val TITLE_CHARS_PER_LINE = 15.75f
 private const val DESCRIPTION_CHARS_PER_LINE = 24.5f
-
-// 文節の途中で折り返さない（Web の word-break: auto-phrase と同じ。API 33 以上で効く）
-internal val PHRASE_LINE_BREAK = LineBreak.Simple.copy(wordBreak = LineBreak.WordBreak.Phrase)
 
 /** 淡い絵の上でも読めるよう、白い縁取りを付けた文字。 */
 @Composable

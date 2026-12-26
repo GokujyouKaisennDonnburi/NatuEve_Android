@@ -58,10 +58,10 @@
 - 検証用（stg）と本番用（prod）を product flavor で分け、同じ端末に両方入れられるようにする
 - 接続先 URL は公開値なので、flavor ごとの設定に直接書いてよい
 
-| flavor | API | Supabase |
-|---|---|---|
-| stg | https://natueve-api-stg.natuportal.org | https://mxtjfurilkrewjdwslxl.supabase.co |
-| prod | https://natueve-api.natuportal.org | https://tpszowxdhvthxyqorvwr.supabase.co |
+| flavor | API | Web（申し込みで開く） | Supabase |
+|---|---|---|---|
+| stg | https://natueve-api-stg.natuportal.org | https://natueve-web-stg.natuportal.org | https://mxtjfurilkrewjdwslxl.supabase.co |
+| prod | https://natueve-api.natuportal.org | https://natueve-web.natuportal.org | https://tpszowxdhvthxyqorvwr.supabase.co |
 
 - Supabase の公開キーは `local.properties` から読む。項目名は `local.properties.example` に書く
 - 公開キーが未設定でも debug はビルドでき、prodRelease は失敗する（[development-workflow.md](./development-workflow.md)）

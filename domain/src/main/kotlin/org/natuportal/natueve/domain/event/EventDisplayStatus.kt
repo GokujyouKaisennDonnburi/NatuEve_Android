@@ -2,13 +2,16 @@ package org.natuportal.natueve.domain.event
 
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-/** カードに出す開催状況。判定のルールは Web（src/utils/eventStatus.ts の resolveEventStatus）と同じ。 */
+/** カードと詳細に出す開催状況。判定のルールは Web（src/utils/eventStatus.ts の resolveEventStatus）と同じ。 */
 enum class EventDisplayStatus {
     /** 受付中 */
     OPEN,
@@ -39,7 +42,7 @@ const val DAYS_BEFORE_DEADLINE = 7
  * それ以外で申込期限が今日（日本時間）から 7 日後の日付までなら「期限間近」、残りは「受付中」。
  * 申込期限が無いイベントは、開催終了までずっと「受付中」。
  */
-fun resolveEventStatus(event: EventSummary, now: Instant): EventDisplayStatus {
+fun resolveEventStatus(event: EventSchedule, now: Instant): EventDisplayStatus {
     val closesAt = event.endDate ?: event.eventDate
     val deadline = event.applicationDeadline
     return when {
@@ -68,5 +71,30 @@ private fun isWithinDeadlineWindow(deadline: Instant, now: Instant): Boolean {
 fun shouldShowReportLabel(status: EventDisplayStatus, hasReport: Boolean): Boolean =
     status == EventDisplayStatus.CLOSED && hasReport
 
+/** 参加申し込みを締め切る開催状況か（Web の isReceptionClosed と同じ）。 */
+val EventDisplayStatus.isReceptionClosed: Boolean
+    get() = when (this) {
+        EventDisplayStatus.OPEN, EventDisplayStatus.FEW_LEFT -> false
+        EventDisplayStatus.ENDED_REGISTRATION, EventDisplayStatus.ONGOING, EventDisplayStatus.CLOSED -> true
+    }
+
+/**
+ * [now] より後で、開催状況が次に変わりうる時刻。もう変わらないときは null。
+ * 「期限間近」になる日（申込期限の 7 日前の日本時間 0 時）・申込期限・開始・終了のうち、最も近いもの。
+ */
+fun EventSchedule.nextStatusChangeAt(now: Instant): Instant? = listOfNotNull(
+    applicationDeadline?.fewLeftStartAt(),
+    applicationDeadline,
+    eventDate,
+    endDate,
+).filter { it > now }.minOrNull()
+
+private fun Instant.fewLeftStartAt(): Instant = toEventLocalDateTime().date
+    .minus(DatePeriod(days = DAYS_BEFORE_DEADLINE))
+    .atStartOfDayIn(EventTimeZone)
+
+/** 画面に出す日時（日本時間）。 */
+fun Instant.toEventLocalDateTime(): LocalDateTime = toLocalDateTime(EventTimeZone)
+
 /** カードに出す開催日（日本時間の日付）。 */
-fun EventSummary.eventLocalDate(): LocalDate = eventDate.toLocalDateTime(EventTimeZone).date
+fun EventSummary.eventLocalDate(): LocalDate = eventDate.toEventLocalDateTime().date

@@ -1,10 +1,13 @@
 package org.natuportal.natueve.domain.event
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class EventDisplayStatusTest {
@@ -81,5 +84,53 @@ class EventDisplayStatusTest {
         // UTC では 6/30、日本時間では 7/1
         val event = testEvent(eventDate = "2026-06-30T15:30:00Z")
         assertEquals(LocalDate(2026, 7, 1), event.eventLocalDate())
+    }
+
+    @Test
+    fun `詳細の日時は日本時間にする`() {
+        assertEquals(LocalDateTime(2026, 7, 1, 0, 30), Instant.parse("2026-06-30T15:30:00Z").toEventLocalDateTime())
+    }
+
+    @Test
+    fun `開催状況が変わる時刻を近い順にたどれる`() {
+        val event = testEventDetail(
+            eventDate = "2026-07-10T00:00:00Z",
+            endDate = "2026-07-10T08:00:00Z",
+            applicationDeadline = "2026-07-08T10:00:00Z",
+        )
+        // 期限の 7 日前（7/1）の 00:00 JST
+        val fewLeft = Instant.parse("2026-06-30T15:00:00Z")
+        assertEquals(fewLeft, event.nextStatusChangeAt(now))
+        assertEquals(event.applicationDeadline, event.nextStatusChangeAt(fewLeft))
+        assertEquals(event.eventDate, event.nextStatusChangeAt(event.applicationDeadline!!))
+        assertEquals(event.endDate, event.nextStatusChangeAt(event.eventDate))
+        assertNull(event.nextStatusChangeAt(event.endDate!!))
+    }
+
+    @Test
+    fun `変わる時刻をまたぐと開催状況も変わる`() {
+        val event = testEventDetail(
+            eventDate = "2026-07-10T00:00:00Z",
+            endDate = "2026-07-10T08:00:00Z",
+            applicationDeadline = "2026-07-08T10:00:00Z",
+        )
+        val statuses = generateSequence(event.nextStatusChangeAt(now)) { event.nextStatusChangeAt(it) }
+            .map { resolveEventStatus(event, it + 1.seconds) }
+            .toList()
+        assertEquals(
+            listOf(
+                EventDisplayStatus.FEW_LEFT,
+                EventDisplayStatus.ENDED_REGISTRATION,
+                EventDisplayStatus.ONGOING,
+                EventDisplayStatus.CLOSED,
+            ),
+            statuses,
+        )
+    }
+
+    @Test
+    fun `申込期限が無ければ開始と終了だけをたどる`() {
+        val event = testEventDetail(eventDate = "2026-07-10T00:00:00Z", endDate = "2026-07-10T08:00:00Z")
+        assertEquals(event.eventDate, event.nextStatusChangeAt(now))
     }
 }

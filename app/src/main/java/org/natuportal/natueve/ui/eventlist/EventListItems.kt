@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import org.natuportal.natueve.R
 import org.natuportal.natueve.domain.event.EventSort
 import org.natuportal.natueve.ui.theme.NatuEveTextStyles
+import org.natuportal.natueve.ui.theme.PHRASE_LINE_BREAK
 import org.natuportal.natueve.ui.theme.natuEveColors
 
 // 一覧の見出しと中身（読み込み中・エラー・0 件・カード・続きの読み込み）
@@ -39,6 +40,7 @@ internal fun LazyGridScope.eventListContent(
     uiState: EventListUiState,
     actions: EventListActions,
     layout: EventListLayout,
+    onOpenEvent: (String) -> Unit,
 ) {
     when (val content = uiState.content) {
         EventListContent.Loading -> fullWidthItem(key = "loading") {
@@ -56,7 +58,11 @@ internal fun LazyGridScope.eventListContent(
                 }
             }
             items(items = content.events, key = { it.id }, contentType = { "event" }) { event ->
-                EventCard(event = event, modifier = Modifier.padding(bottom = layout.rowGap))
+                EventCard(
+                    event = event,
+                    onClick = { onOpenEvent(event.id) },
+                    modifier = Modifier.padding(bottom = layout.rowGap),
+                )
             }
             if (content.events.isNotEmpty()) {
                 fullWidthItem(key = "footer") {

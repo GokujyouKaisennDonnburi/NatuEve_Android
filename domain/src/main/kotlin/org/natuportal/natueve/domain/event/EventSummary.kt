@@ -2,6 +2,17 @@ package org.natuportal.natueve.domain.event
 
 import kotlin.time.Instant
 
+/** 開催状況の判定に使う日時。一覧と詳細で同じ判定を使うための共通の形。 */
+interface EventSchedule {
+    val eventDate: Instant
+
+    /** 終了日時。API は省略時に開催日時と同じ値を補う。 */
+    val endDate: Instant?
+
+    /** 申込期限。null は期限なし。 */
+    val applicationDeadline: Instant?
+}
+
 /**
  * イベント一覧の 1 件。API の生成型を UI に出さないための、ドメインのモデル。
  *
@@ -12,11 +23,9 @@ data class EventSummary(
     val id: String,
     val title: String,
     val location: String,
-    val eventDate: Instant,
-    /** 終了日時。API は省略時に開催日時と同じ値を補う。 */
-    val endDate: Instant?,
-    /** 申込期限。null は期限なし。 */
-    val applicationDeadline: Instant?,
+    override val eventDate: Instant,
+    override val endDate: Instant?,
+    override val applicationDeadline: Instant?,
     val host: EventHost,
     val tags: List<Tag>,
     /** 写真の URL。写真が無いときは null。 */
@@ -24,7 +33,7 @@ data class EventSummary(
     val hasReport: Boolean,
     /** 取りやめ済みかどうか。一覧 API は今は取りやめ済みを返さない。 */
     val isCancelled: Boolean,
-)
+) : EventSchedule
 
 /** イベントの主催者。 */
 data class EventHost(

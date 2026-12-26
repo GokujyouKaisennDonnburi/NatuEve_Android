@@ -15,6 +15,20 @@ interface EventRepository {
      * @throws EventFetchException 取得に失敗したとき
      */
     suspend fun fetchTags(): List<Tag>
+
+    /**
+     * イベントの詳細を取得する。
+     *
+     * @throws EventFetchException 取得に失敗したとき（見つからない・取りやめ済みは失敗にせず、結果で返す）
+     */
+    suspend fun fetchEventDetail(eventId: String): EventDetailResult
+
+    /**
+     * イベントの活動レポートを取得する。
+     *
+     * @throws EventFetchException 取得に失敗したとき（未投稿・取りやめ済みは失敗にせず、結果で返す）
+     */
+    suspend fun fetchEventReport(eventId: String): EventReportResult
 }
 
 /** 取得に失敗した理由。画面の文言の出し分けに使う。 */
