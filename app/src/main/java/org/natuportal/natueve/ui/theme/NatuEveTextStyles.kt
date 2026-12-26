@@ -47,6 +47,8 @@ internal object NatuEveTextStyles {
 
     val backToSearch = webTextStyle(size = 15.sp, lineHeight = 22.sp, weight = FontWeight.Bold)
     val backToSearchWide = webTextStyle(size = 16.sp, lineHeight = 24.sp, weight = FontWeight.Bold)
+
+    val comingSoon = webTextStyle(size = 30.sp, lineHeight = 36.sp, weight = FontWeight.Bold)
 }
 
 // CSS の line-height と同じく、行の高さの中央に文字を置き、最初と最後の行の余白も残す

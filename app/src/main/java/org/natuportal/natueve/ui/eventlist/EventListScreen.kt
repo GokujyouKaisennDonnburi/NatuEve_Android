@@ -60,16 +60,34 @@ import kotlin.math.roundToInt
 
 /** 起動時に表示するイベント一覧画面。ViewModel は Koin から受け取る。 */
 @Composable
-fun EventListRoute(modifier: Modifier = Modifier, viewModel: EventListViewModel = koinViewModel()) {
+fun EventListRoute(
+    onOpenComingSoon: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: EventListViewModel = koinViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // 画面には操作のインターフェースだけを渡し、ViewModel そのものは渡さない
     val actions: EventListActions = viewModel
-    EventListScreen(uiState = uiState, actions = actions, modifier = modifier)
+    EventListScreen(
+        uiState = uiState,
+        actions = actions,
+        onOpenComingSoon = onOpenComingSoon,
+        modifier = modifier,
+    )
 }
 
-/** イベント一覧画面（Web の /event-list に当たる）。UiState を描き、操作を [actions] に伝えるだけ。 */
+/**
+ * イベント一覧画面（Web の /event-list に当たる）。UiState を描き、操作を [actions] に伝えるだけ。
+ *
+ * @param onOpenComingSoon まだ無い画面へのリンクを押した。
+ */
 @Composable
-fun EventListScreen(uiState: EventListUiState, actions: EventListActions, modifier: Modifier = Modifier) {
+fun EventListScreen(
+    uiState: EventListUiState,
+    actions: EventListActions,
+    onOpenComingSoon: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     RefreshErrorEffect(uiState = uiState, actions = actions, snackbarHostState = snackbarHostState)
     val windowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
@@ -101,6 +119,7 @@ fun EventListScreen(uiState: EventListUiState, actions: EventListActions, modifi
             gridState = gridState,
             scrollToSearch = scrollToSearch,
             snackbarHostState = snackbarHostState,
+            onOpenComingSoon = onOpenComingSoon,
         )
     }
 
@@ -119,6 +138,7 @@ private fun EventGrid(
     gridState: LazyGridState,
     scrollToSearch: ScrollToSearch,
     snackbarHostState: SnackbarHostState,
+    onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val loadedCount = (uiState.content as? EventListContent.Loaded)?.events?.size ?: 0
@@ -159,6 +179,7 @@ private fun EventGrid(
                     startPadding = startPadding,
                     snackbarHostState = snackbarHostState,
                     scrollToSearch = scrollToSearch,
+                    onOpenComingSoon = onOpenComingSoon,
                 )
             }
             fullWidthItem(key = "heading") {
@@ -212,6 +233,7 @@ private fun HeroAndControls(
     startPadding: Dp,
     snackbarHostState: SnackbarHostState,
     scrollToSearch: ScrollToSearch,
+    onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -222,7 +244,8 @@ private fun HeroAndControls(
             layout = layout,
             contentPadding = sideInsets,
             onShowEvents = scrollToSearch::invoke,
-            onOpenUrl = { url ->
+            onOpenComingSoon = onOpenComingSoon,
+            onOpenVideo = { url ->
                 try {
                     uriHandler.openUri(url)
                 } catch (_: IllegalArgumentException) {
@@ -346,6 +369,7 @@ private fun EventListScreenPreview() {
                 loadMore = LoadMoreState.End,
             ),
             actions = PreviewActions,
+            onOpenComingSoon = {},
         )
     }
 }

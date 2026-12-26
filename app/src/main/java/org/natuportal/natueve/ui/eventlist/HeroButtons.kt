@@ -124,7 +124,12 @@ private fun ArrowButton(
 /** 補助リンク 2 つ（説明と動画）。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HeroLinks(slide: HeroSlide, onOpenUrl: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun HeroLinks(
+    slide: HeroSlide,
+    onOpenGuide: () -> Unit,
+    onOpenVideo: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     AllSlides(active = slide, modifier = modifier) { item ->
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -134,13 +139,13 @@ internal fun HeroLinks(slide: HeroSlide, onOpenUrl: (String) -> Unit, modifier: 
                 iconRes = R.drawable.ic_book_open,
                 label = stringResource(R.string.hero_guide),
                 description = stringResource(item.guideDescription),
-                onClick = { onOpenUrl(item.guideUrl) },
+                onClick = onOpenGuide,
             )
             HeroLink(
                 iconRes = R.drawable.ic_circle_play,
                 label = stringResource(item.videoLabel),
                 description = stringResource(item.videoDescription),
-                onClick = { onOpenUrl(item.videoUrl) },
+                onClick = { onOpenVideo(item.videoUrl) },
             )
         }
     }

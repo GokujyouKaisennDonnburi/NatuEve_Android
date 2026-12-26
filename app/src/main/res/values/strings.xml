@@ -57,6 +57,9 @@
     <string name="hero_pause">自動切り替えを停止</string>
     <string name="hero_resume">自動切り替えを再開</string>
 
+    <!-- まだ無い画面の代わり（文言は Web の /coming-soon に合わせる） -->
+    <string name="coming_soon">Coming Soon</string>
+
     <!-- イベントカード -->
     <string name="event_card_host_default">名無しのゲンゴロウ</string>
     <string name="event_card_no_image">写真はありません</string>
