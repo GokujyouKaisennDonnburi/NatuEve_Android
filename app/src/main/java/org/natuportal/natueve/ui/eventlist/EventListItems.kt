@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,8 +20,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,9 +48,8 @@ internal fun LazyGridScope.eventListContent(
     onOpenEvent: (String) -> Unit,
 ) {
     when (val content = uiState.content) {
-        EventListContent.Loading -> fullWidthItem(key = "loading") {
-            LoadingBox(modifier = Modifier.padding(vertical = 32.dp))
-        }
+        // 読み込み中は、見出しの件数の場所に出す（ListHeading）
+        EventListContent.Loading -> Unit
 
         is EventListContent.Error -> fullWidthItem(key = "error") {
             ErrorBox(message = content.error.text(), onRetry = actions::onRetry)
@@ -100,15 +104,7 @@ internal fun ListHeading(uiState: EventListUiState, layout: EventListLayout, mod
         )
     }
     val count = @Composable { countModifier: Modifier ->
-        // 件数は読み込めてから出す
-        if (uiState.content is EventListContent.Loaded) {
-            CountAndSort(
-                totalCount = uiState.totalCount,
-                sort = uiState.sort,
-                isDesktop = layout.isDesktop,
-                modifier = countModifier,
-            )
-        }
+        CountAndSort(uiState = uiState, isDesktop = layout.isDesktop, modifier = countModifier)
     }
     val bottomPadding = when (layout.shape) {
         ScreenShape.COMPACT -> 12.dp
@@ -135,14 +131,56 @@ internal fun ListHeading(uiState: EventListUiState, layout: EventListLayout, mod
     }
 }
 
+/** 件数（読み込み中は「読み込み中...」）と、選んでいる並び順。 */
 @Composable
-private fun CountAndSort(totalCount: Int, sort: EventSort, isDesktop: Boolean, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun CountAndSort(uiState: EventListUiState, isDesktop: Boolean, modifier: Modifier = Modifier) {
+    val loadingText = stringResource(R.string.event_list_loading)
+    val countText = when (uiState.content) {
+        EventListContent.Loading -> loadingText
+
+        // 「0件」と誤って伝えないよう、何も出さない
+        is EventListContent.Error -> ""
+
+        is EventListContent.Loaded -> stringResource(R.string.event_list_count, uiState.totalCount)
+    }
+    Box(modifier = modifier) {
+        // 文字が大きいと「読み込み中...」のときだけ折り返すことがある。
+        // 読み込みの前後で行の高さが変わらないよう、見えない同じ行で場所を取っておく
+        CountAndSortLine(
+            countText = loadingText,
+            sort = uiState.sort,
+            isDesktop = isDesktop,
+            modifier = Modifier
+                .alpha(0f)
+                .clearAndSetSemantics {},
+        )
+        CountAndSortLine(
+            countText = countText,
+            sort = uiState.sort,
+            isDesktop = isDesktop,
+            // 件数の部品は出すものが無いときも置いたままにし、文だけを変える。
+            // 部品ごと出し入れすると、変わったことが読み上げで伝わらない
+            countModifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+}
+
+@Composable
+private fun CountAndSortLine(
+    countText: String,
+    sort: EventSort,
+    isDesktop: Boolean,
+    modifier: Modifier = Modifier,
+    countModifier: Modifier = Modifier,
+) {
+    FlowRow(modifier = modifier) {
         Text(
-            text = stringResource(R.string.event_list_count, totalCount),
+            text = countText,
             style = if (isDesktop) NatuEveTextStyles.listCountDesktop else NatuEveTextStyles.listCount,
             color = MaterialTheme.natuEveColors.listCount,
-            modifier = Modifier.alignByBaseline(),
+            modifier = countModifier
+                .alignByBaseline()
+                .padding(end = if (countText.isEmpty()) 0.dp else 12.dp),
         )
         // 横長では並び替えのボタンに並び順が出ているので、ここには出さない
         if (!isDesktop) {
@@ -153,23 +191,6 @@ private fun CountAndSort(totalCount: Int, sort: EventSort, isDesktop: Boolean, m
                 modifier = Modifier.alignByBaseline(),
             )
         }
-    }
-}
-
-@Composable
-private fun LoadingBox(modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.event_list_loading)
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        CircularProgressIndicator()
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
     }
 }
 
@@ -187,7 +208,12 @@ private fun ErrorBox(message: String, onRetry: () -> Unit, modifier: Modifier = 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
             Button(onClick = onRetry, colors = brandButtonColors()) {
                 Text(text = stringResource(R.string.event_list_retry))
             }

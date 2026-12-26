@@ -6,7 +6,7 @@
     <string name="no_app_to_open">ページを開けるアプリがありません。</string>
 
     <!-- イベント一覧（文言は Web の /event-list に合わせる） -->
-    <string name="event_list_heading">自然・生き物のイベント</string>
+    <string name="event_list_heading">イベント一覧</string>
     <string name="event_list_search_placeholder">キーワード・主催者名・場所で探す（例: ホタル、干潟）</string>
     <string name="event_list_search">検索</string>
     <string name="event_list_region">地域</string>
@@ -23,7 +23,7 @@
     <string name="event_list_count">%1$d件</string>
     <string name="event_list_empty">表示するイベントがありません。</string>
     <string name="event_list_retry">再試行</string>
-    <string name="event_list_loading">イベントを読み込み中…</string>
+    <string name="event_list_loading">読み込み中...</string>
     <string name="event_list_end">すべてのイベントを表示しました</string>
     <string name="event_list_error_server">イベント一覧の取得に失敗しました。</string>
 
