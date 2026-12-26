@@ -36,6 +36,10 @@ jobs:
       - name: Run static analysis, tests and assemble stgDebug
         run: ./gradlew ktlintCheck detekt lintStgDebug :domain:test :data:testDebugUnitTest :app:testStgDebugUnitTest assembleStgDebug
 
+      - name: Assemble stgRelease (main push only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: ./gradlew assembleStgRelease
+
       - name: Upload Lint reports on failure
         if: failure()
         uses: actions/upload-artifact@v7.0.2

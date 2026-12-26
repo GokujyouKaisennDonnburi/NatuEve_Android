@@ -7,7 +7,7 @@ GitHub（Settings → Secrets and variables → Actions）に登録するもの�
 
 **無い。** 2026-12-21 時点で、Secrets も Variables も登録していない。
 
-- CI（`.github/workflows/ci.yml`）は静的解析・テスト・stg debug のビルドだけを行う。debug は公開キーが空でもビルドできるので、キーは要らない
+- CI（`.github/workflows/ci.yml`）は静的解析・テスト・stg debug のビルドを行い、`main` への push 時のみ未署名の stg release のビルドも行う。どちらも公開キーが空でもビルドできるので、キーは要らない
 - CI が使うトークンは GitHub が自動で渡す `GITHUB_TOKEN` だけ（権限は `contents: read`）。登録は不要
 
 ## 将来、登録する予定のもの（未実装）
