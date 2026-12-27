@@ -24,6 +24,7 @@ import org.natuportal.natueve.domain.event.resolveApplyButtonState
 import org.natuportal.natueve.domain.event.resolveEventStatus
 import org.natuportal.natueve.domain.event.resolveInitialTab
 import org.natuportal.natueve.domain.webEventPageUrl
+import org.natuportal.natueve.domain.webUserPageUrl
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -144,6 +145,7 @@ class EventDetailViewModel(
                 ApplyButtonState.APPLY_EXTERNAL -> event.externalUrl
                 ApplyButtonState.FULL, ApplyButtonState.CLOSED -> null
             },
+            hostUrl = webUserPageUrl(webBaseUrl, event.host?.profileId),
             report = report,
         )
     }

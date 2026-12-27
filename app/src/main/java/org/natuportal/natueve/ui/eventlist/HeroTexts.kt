@@ -34,6 +34,7 @@ import org.natuportal.natueve.ui.theme.natuEveColors
 
 @Composable
 internal fun HeroTexts(
+    slides: List<HeroSlide>,
     slide: HeroSlide,
     layout: EventListLayout,
     announcesChange: Boolean,
@@ -43,17 +44,23 @@ internal fun HeroTexts(
     val position = stringResource(
         R.string.hero_slide_position,
         stringResource(slide.eyebrow),
-        slide.ordinal + 1,
-        HeroSlide.entries.size,
+        slides.indexOf(slide) + 1,
+        slides.size,
     )
     Column(modifier = modifier.padding(horizontal = if (layout.isCompact) 16.dp else 24.dp)) {
         AllSlides(
+            slides = slides,
             active = slide,
             // 切り替えても置いたままの部品に付け、文だけを変える。スライドごとの部品に付けると、変わったことが伝わらない
-            modifier = Modifier.clearAndSetSemantics {
-                contentDescription = position
-                // 自動で切り替わらないときだけ、切り替わったことを読み上げる（Web と同じ）
-                if (announcesChange) liveRegion = LiveRegionMode.Polite
+            modifier = if (slides.isSwitchable) {
+                Modifier.clearAndSetSemantics {
+                    contentDescription = position
+                    // 自動で切り替わらないときだけ、切り替わったことを読み上げる（Web と同じ）
+                    if (announcesChange) liveRegion = LiveRegionMode.Polite
+                }
+            } else {
+                // 1 枚だけのときは「1 / 1」を付けず、見えている文字をそのまま読み上げる
+                Modifier
             },
         ) { item ->
             OutlinedText(
@@ -62,7 +69,7 @@ internal fun HeroTexts(
                 color = item.eyebrowColor(colors),
             )
         }
-        AllSlides(active = slide) { item ->
+        AllSlides(slides = slides, active = slide) { item ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 OutlinedText(
                     text = stringResource(item.title),
@@ -136,21 +143,26 @@ private fun OutlinedText(text: String, style: TextStyle, color: Color, modifier:
 }
 
 /**
- * すべてのスライドの中身を測って一番高いものに高さをそろえ、[active] だけを置く。
+ * [slides] のすべての中身を測って一番高いものに高さをそろえ、[active] だけを置く。
  * 文の折り返し方がスライドごとに違っても、切り替えで高さが変わらない。
  * 置かなかったものは、描かれず、押せず、読み上げもされない。
  */
 @Composable
-internal fun AllSlides(active: HeroSlide, modifier: Modifier = Modifier, content: @Composable (HeroSlide) -> Unit) {
+internal fun AllSlides(
+    slides: List<HeroSlide>,
+    active: HeroSlide,
+    modifier: Modifier = Modifier,
+    content: @Composable (HeroSlide) -> Unit,
+) {
     Layout(
-        content = { HeroSlide.entries.forEach { slide -> Box { content(slide) } } },
+        content = { slides.forEach { slide -> Box { content(slide) } } },
         modifier = modifier,
     ) { measurables, constraints ->
         val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth else placeables.maxOf { it.width }
         val height = placeables.maxOf { it.height }
         layout(width, height) {
-            val placeable = placeables[active.ordinal]
+            val placeable = placeables[slides.indexOf(active)]
             placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
         }
     }

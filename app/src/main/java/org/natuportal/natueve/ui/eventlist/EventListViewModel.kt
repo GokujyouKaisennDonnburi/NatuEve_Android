@@ -47,12 +47,13 @@ import kotlin.time.Instant
  */
 @Suppress("TooManyFunctions")
 class EventListViewModel(
+    webBaseUrl: String,
     private val repository: EventRepository,
     private val tagNameNormalizer: TagNameNormalizer,
     private val clock: Clock = Clock.System,
 ) : ViewModel(),
     EventListActions {
-    private val _uiState = MutableStateFlow(EventListUiState())
+    private val _uiState = MutableStateFlow(EventListUiState(webBaseUrl = webBaseUrl))
     val uiState: StateFlow<EventListUiState> = _uiState.asStateFlow()
 
     // 適用済みの条件

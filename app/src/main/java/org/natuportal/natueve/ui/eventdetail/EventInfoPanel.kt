@@ -53,7 +53,7 @@ import org.natuportal.natueve.ui.theme.natuEveColors
 internal fun EventInfoPanel(
     event: EventDetail,
     isCompact: Boolean,
-    onOpenHost: () -> Unit,
+    hostUrl: String?,
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -73,7 +73,8 @@ internal fun EventInfoPanel(
             EventInfoTable(
                 event = event,
                 isCompact = isCompact,
-                onOpenHost = onOpenHost,
+                hostUrl = hostUrl,
+                onOpenUrl = onOpenUrl,
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
@@ -102,7 +103,8 @@ internal fun EventInfoPanel(
 private fun EventInfoTable(
     event: EventDetail,
     isCompact: Boolean,
-    onOpenHost: () -> Unit,
+    hostUrl: String?,
+    onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val none = stringResource(R.string.event_detail_none)
@@ -128,7 +130,7 @@ private fun EventInfoTable(
                 valuePadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
                 mergesText = false,
             ) {
-                HostCell(host = event.host, onOpenHost = onOpenHost)
+                HostCell(host = event.host, url = hostUrl, onOpenUrl = onOpenUrl)
             }
             RowDivider()
             row(R.string.event_detail_start, event.eventDate.dateTimeText())
@@ -233,7 +235,7 @@ private fun CellText(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun HostCell(host: EventHost?, onOpenHost: () -> Unit, modifier: Modifier = Modifier) {
+private fun HostCell(host: EventHost?, url: String?, onOpenUrl: (String) -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.natuEveColors.detail
     val name = when {
         host == null -> stringResource(R.string.event_detail_host_unset)
@@ -241,11 +243,10 @@ private fun HostCell(host: EventHost?, onOpenHost: () -> Unit, modifier: Modifie
         // 名前が未設定の主催者は、一覧のカードと同じ名前にする
         else -> host.displayName ?: stringResource(R.string.event_card_host_default)
     }
-    // 主催者の ID が無いときは、開く先が無いのでリンクにしない（Web と同じ）
-    val hasLink = host != null && host.profileId.isNotEmpty()
     Row(
         modifier = modifier
-            .then(if (hasLink) Modifier.clickable(role = Role.Button, onClick = onOpenHost) else Modifier)
+            // 主催者の ID が無いときは、開く先が無いのでリンクにしない（Web と同じ）
+            .then(if (url != null) Modifier.clickable(role = Role.Button) { onOpenUrl(url) } else Modifier)
             .heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,

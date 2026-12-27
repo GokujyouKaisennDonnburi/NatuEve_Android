@@ -52,8 +52,6 @@ internal object NatuEveTextStyles {
     val backToSearch = webTextStyle(size = 15.sp, lineHeight = 22.sp, weight = FontWeight.Bold)
     val backToSearchWide = webTextStyle(size = 16.sp, lineHeight = 24.sp, weight = FontWeight.Bold)
 
-    val comingSoon = webTextStyle(size = 30.sp, lineHeight = 36.sp, weight = FontWeight.Bold)
-
     val detailBackLink = webTextStyle(size = 14.sp, lineHeight = 20.sp)
     val detailTitle = phraseTextStyle(size = 24.sp, lineHeight = 32.sp, weight = FontWeight.ExtraBold)
     val detailTag = phraseTextStyle(size = 13.sp, lineHeight = 16.25.sp)
@@ -73,7 +71,6 @@ internal object NatuEveTextStyles {
     val detailCaption = webTextStyle(size = 12.sp, lineHeight = 16.sp)
     val detailPageCount = webTextStyle(size = 12.sp, lineHeight = 16.sp, weight = FontWeight.SemiBold)
     val detailHelp = phraseTextStyle(size = 13.sp, lineHeight = 22.1.sp)
-    val detailHelpLink = webTextStyle(size = 13.sp, lineHeight = 19.5.sp, weight = FontWeight.Bold)
     val detailPreviewTitle = phraseTextStyle(size = 18.sp, lineHeight = 27.sp, weight = FontWeight.ExtraBold)
     val detailPreviewItem = phraseTextStyle(size = 13.sp, lineHeight = 20.8.sp)
     val detailExternalButton = webTextStyle(size = 14.sp, lineHeight = 20.sp, weight = FontWeight.SemiBold)

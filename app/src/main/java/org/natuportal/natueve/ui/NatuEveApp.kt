@@ -8,7 +8,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
-import org.natuportal.natueve.ui.comingsoon.ComingSoonScreen
 import org.natuportal.natueve.ui.eventdetail.EventDetailRoute
 import org.natuportal.natueve.ui.eventlist.EventListRoute
 
@@ -19,10 +18,6 @@ private data object EventListKey : NavKey
 /** イベント詳細画面。バックスタックは端末に保存されるので、ID 以外（内容や場所）は持たせない。 */
 @Serializable
 private data class EventDetailKey(val eventId: String) : NavKey
-
-/** まだ無い画面へのリンクから開く Coming Soon 画面。どのリンクからも同じものを使う。 */
-@Serializable
-private data object ComingSoonKey : NavKey
 
 @Composable
 fun NatuEveApp() {
@@ -40,18 +35,13 @@ fun NatuEveApp() {
             entry<EventListKey> {
                 EventListRoute(
                     onOpenEvent = { backStack.openFrom(EventListKey, EventDetailKey(it)) },
-                    onOpenComingSoon = { backStack.openFrom(EventListKey, ComingSoonKey) },
                 )
             }
             entry<EventDetailKey> { key ->
                 EventDetailRoute(
                     eventId = key.eventId,
                     onBack = { backStack.goBackFrom(key) },
-                    onOpenComingSoon = { backStack.openFrom(key, ComingSoonKey) },
                 )
-            }
-            entry<ComingSoonKey> {
-                ComingSoonScreen()
             }
         },
     )

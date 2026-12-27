@@ -45,9 +45,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.filter
 import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
+import org.natuportal.natueve.domain.WebPage
 import org.natuportal.natueve.domain.event.EventDisplayStatus
 import org.natuportal.natueve.domain.event.EventSort
 import org.natuportal.natueve.domain.event.EventStatusFilter
+import org.natuportal.natueve.domain.webPageUrl
 import org.natuportal.natueve.ui.SiteHeader
 import org.natuportal.natueve.ui.common.rememberWebUrlOpener
 import org.natuportal.natueve.ui.theme.NatuEveTheme
@@ -58,7 +60,6 @@ import kotlin.math.roundToInt
 @Composable
 fun EventListRoute(
     onOpenEvent: (String) -> Unit,
-    onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EventListViewModel = koinViewModel(),
 ) {
@@ -69,7 +70,6 @@ fun EventListRoute(
         uiState = uiState,
         actions = actions,
         onOpenEvent = onOpenEvent,
-        onOpenComingSoon = onOpenComingSoon,
         modifier = modifier,
     )
 }
@@ -78,14 +78,12 @@ fun EventListRoute(
  * イベント一覧画面（Web の /event-list に当たる）。UiState を描き、操作を [actions] に伝えるだけ。
  *
  * @param onOpenEvent カードを押した。引数はイベントの ID。
- * @param onOpenComingSoon まだ無い画面へのリンクを押した。
  */
 @Composable
 fun EventListScreen(
     uiState: EventListUiState,
     actions: EventListActions,
     onOpenEvent: (String) -> Unit,
-    onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -120,7 +118,6 @@ fun EventListScreen(
             scrollToSearch = scrollToSearch,
             snackbarHostState = snackbarHostState,
             onOpenEvent = onOpenEvent,
-            onOpenComingSoon = onOpenComingSoon,
         )
     }
 
@@ -140,7 +137,6 @@ private fun EventGrid(
     scrollToSearch: ScrollToSearch,
     snackbarHostState: SnackbarHostState,
     onOpenEvent: (String) -> Unit,
-    onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val loadedCount = (uiState.content as? EventListContent.Loaded)?.events?.size ?: 0
@@ -150,6 +146,8 @@ private fun EventGrid(
         loadedCount = loadedCount,
         onLoadMore = actions::onLoadMore,
     )
+    val openUrl = rememberWebUrlOpener(snackbarHostState)
+    val openPage = { page: WebPage -> openUrl(webPageUrl(uiState.webBaseUrl, page)) }
     PullToRefreshBox(
         isRefreshing = uiState.isRefreshing,
         onRefresh = actions::onRefresh,
@@ -179,9 +177,9 @@ private fun EventGrid(
                     layout = layout,
                     sideInsets = sideInsets,
                     startPadding = startPadding,
-                    snackbarHostState = snackbarHostState,
                     scrollToSearch = scrollToSearch,
-                    onOpenComingSoon = onOpenComingSoon,
+                    onOpenPage = openPage,
+                    onOpenVideo = openUrl,
                 )
             }
             fullWidthItem(key = "heading") {
@@ -233,9 +231,9 @@ private fun HeroAndControls(
     layout: EventListLayout,
     sideInsets: PaddingValues,
     startPadding: Dp,
-    snackbarHostState: SnackbarHostState,
     scrollToSearch: ScrollToSearch,
-    onOpenComingSoon: () -> Unit,
+    onOpenPage: (WebPage) -> Unit,
+    onOpenVideo: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -243,8 +241,8 @@ private fun HeroAndControls(
             layout = layout,
             contentPadding = sideInsets,
             onShowEvents = scrollToSearch::invoke,
-            onOpenComingSoon = onOpenComingSoon,
-            onOpenVideo = rememberWebUrlOpener(snackbarHostState),
+            onOpenPage = onOpenPage,
+            onOpenVideo = onOpenVideo,
             modifier = Modifier.fullBleed(screenWidth = layout.screenWidth, startPadding = startPadding),
         )
         EventListControls(
@@ -362,7 +360,6 @@ private fun EventListScreenPreview() {
             ),
             actions = PreviewActions,
             onOpenEvent = {},
-            onOpenComingSoon = {},
         )
     }
 }

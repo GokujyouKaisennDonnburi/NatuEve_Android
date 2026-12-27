@@ -50,7 +50,6 @@ private fun PreviewScreen(content: EventDetailContent, selectedTab: EventDetailT
             uiState = EventDetailUiState(content = content, selectedTab = selectedTab),
             actions = PreviewActions,
             onBack = {},
-            onOpenComingSoon = {},
         )
     }
 }
@@ -63,6 +62,7 @@ private fun EventDetailFullPreview() = PreviewScreen(
         status = EventDisplayStatus.OPEN,
         applyButton = ApplyButtonState.FULL,
         applyUrl = null,
+        hostUrl = "https://example.com/users/p",
         report = ReportUiState.NotPosted,
     ),
 )
@@ -75,6 +75,7 @@ private fun EventDetailExternalPreview() = PreviewScreen(
         status = EventDisplayStatus.OPEN,
         applyButton = ApplyButtonState.APPLY_EXTERNAL,
         applyUrl = "https://example.com",
+        hostUrl = null,
         report = ReportUiState.NotPosted,
     ),
     selectedTab = EventDetailTab.REPORT,

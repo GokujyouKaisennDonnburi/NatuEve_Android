@@ -14,6 +14,8 @@ import org.natuportal.natueve.domain.region.RegionNodeStatus
 /** イベント一覧画面の状態。 */
 @Immutable
 data class EventListUiState(
+    /** 「説明を読む」やプライバシーポリシーなどを開く Web のサイト。 */
+    val webBaseUrl: String = "",
     /** 検索欄に入力中の文字列（検索ボタンを押すまで一覧には使わない）。 */
     val searchText: String = "",
     val sort: EventSort = EventSort.DEFAULT,
