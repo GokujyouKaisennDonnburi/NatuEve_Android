@@ -53,7 +53,7 @@ class EventListViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel() = EventListViewModel(repository, { it.lowercase() }, clock)
+    private fun createViewModel() = EventListViewModel("https://web.example", repository, { it.lowercase() }, clock)
 
     private fun EventListUiState.events() = assertIs<EventListContent.Loaded>(content).events
 

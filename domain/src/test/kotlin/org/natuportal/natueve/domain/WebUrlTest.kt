@@ -58,4 +58,24 @@ class WebUrlTest {
         assertEquals("https://web.example/event/a1b2-c3", webEventPageUrl("https://web.example", "a1b2-c3"))
         assertEquals("https://web.example/event/a%2F%3F%E3%81%82", webEventPageUrl("https://web.example/", "a/?あ"))
     }
+
+    @Test
+    fun `Webの決まったページを組み立てる`() {
+        mapOf(
+            WebPage.ABOUT to "https://web.example/about",
+            WebPage.FOR_ORGANIZERS to "https://web.example/for-organizers",
+            WebPage.EVENT_POST to "https://web.example/event-post",
+            WebPage.PRIVACY_POLICY to "https://web.example/privacy",
+        ).forEach { (page, url) ->
+            assertEquals(url, webPageUrl("https://web.example", page))
+            assertEquals(url, webPageUrl("https://web.example/", page))
+        }
+    }
+
+    @Test
+    fun `Webの主催者のページを組み立て、IDが無ければ開かない`() {
+        assertEquals("https://web.example/users/a1b2-c3", webUserPageUrl("https://web.example", "a1b2-c3"))
+        assertEquals("https://web.example/users/a%2F%3F%E3%81%82", webUserPageUrl("https://web.example/", "a/?あ"))
+        listOf(null, "", " ").forEach { assertNull(webUserPageUrl("https://web.example", it)) }
+    }
 }
