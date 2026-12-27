@@ -3,6 +3,7 @@
     <!-- 複数の画面で使う文言 -->
     <string name="fetch_error_network">通信できませんでした。電波の状態を確かめてください。</string>
     <string name="fetch_error_rate_limited">アクセスが集中しています。しばらく待ってからもう一度お試しください。</string>
+    <string name="opens_browser">%1$s（ブラウザで開きます）</string>
     <string name="no_app_to_open">ページを開けるアプリがありません。</string>
 
     <!-- イベント一覧（文言は Web の /event-list に合わせる） -->
@@ -28,6 +29,7 @@
     <string name="event_list_end">すべてのイベントを表示しました</string>
     <string name="event_list_error_server">イベント一覧の取得に失敗しました。</string>
 
+    <string name="event_list_privacy_policy">プライバシーポリシー</string>
     <string name="event_list_back_to_search">検索に戻る</string>
 
     <!-- ヘッダー -->
@@ -59,9 +61,6 @@
     <string name="hero_next">次の案内</string>
     <string name="hero_pause">自動切り替えを停止</string>
     <string name="hero_resume">自動切り替えを再開</string>
-
-    <!-- まだ無い画面の代わり（文言は Web の /coming-soon に合わせる） -->
-    <string name="coming_soon">Coming Soon</string>
 
     <!-- イベントカード -->
     <string name="event_card_host_default">名無しのゲンゴロウ</string>
@@ -126,7 +125,6 @@
     <!-- イベント詳細の「活動レポートとは」 -->
     <string name="report_help_title">活動レポートとは</string>
     <string name="report_help_body">イベントの開催後に、主催者が当日の様子や活動の成果を写真や文章などで報告するものです。参加しなかった人も、どんな活動だったかを後から見られます。</string>
-    <string name="report_help_faq">よくある質問で詳しく見る</string>
 
     <!-- イベント詳細の活動レポート -->
     <string name="report_heading">活動レポート</string>
@@ -158,7 +156,6 @@
     <string name="apply_button_external">外部サイトから申し込む</string>
     <string name="apply_button_full">現在満員です</string>
     <string name="apply_button_closed">受付終了</string>
-    <string name="apply_opens_browser">%1$s（ブラウザで開きます）</string>
     <string name="apply_capacity">定員%1$d名</string>
     <string name="apply_remaining">残り%1$d名</string>
     <string name="apply_full">満員</string>

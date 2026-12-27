@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.natuportal.natueve.R
+import org.natuportal.natueve.domain.WebPage
 import org.natuportal.natueve.ui.theme.LabelColors
 import org.natuportal.natueve.ui.theme.NatuEveTextStyles
 import org.natuportal.natueve.ui.theme.PHRASE_LINE_BREAK
@@ -41,9 +42,10 @@ import org.natuportal.natueve.ui.theme.natuEveColors
 
 // ヒーローのボタン（黄色いボタン・矢印・補助リンク・ドット・一時停止）
 
-/** 黄色いボタンと、その左右の矢印。 */
+/** 黄色いボタンと、その左右の矢印。案内が 1 枚だけのときは矢印を出さない。 */
 @Composable
 internal fun HeroPrimaryRow(
+    slides: List<HeroSlide>,
     slide: HeroSlide,
     layout: EventListLayout,
     onPrimaryClick: (HeroSlide) -> Unit,
@@ -66,13 +68,15 @@ internal fun HeroPrimaryRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ArrowButton(
-            iconRes = R.drawable.ic_chevron_left,
-            description = stringResource(R.string.hero_previous),
-            size = arrowSize,
-            onClick = onPrevious,
-        )
-        AllSlides(active = slide, modifier = Modifier.weight(1f)) { item ->
+        if (slides.isSwitchable) {
+            ArrowButton(
+                iconRes = R.drawable.ic_chevron_left,
+                description = stringResource(R.string.hero_previous),
+                size = arrowSize,
+                onClick = onPrevious,
+            )
+        }
+        AllSlides(slides = slides, active = slide, modifier = Modifier.weight(1f)) { item ->
             val description = stringResource(item.primaryDescription)
             HeroPill(
                 colors = MaterialTheme.natuEveColors.hero.primaryButton,
@@ -88,12 +92,14 @@ internal fun HeroPrimaryRow(
                 )
             }
         }
-        ArrowButton(
-            iconRes = R.drawable.ic_chevron_right,
-            description = stringResource(R.string.hero_next),
-            size = arrowSize,
-            onClick = onNext,
-        )
+        if (slides.isSwitchable) {
+            ArrowButton(
+                iconRes = R.drawable.ic_chevron_right,
+                description = stringResource(R.string.hero_next),
+                size = arrowSize,
+                onClick = onNext,
+            )
+        }
     }
 }
 
@@ -126,12 +132,13 @@ private fun ArrowButton(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun HeroLinks(
+    slides: List<HeroSlide>,
     slide: HeroSlide,
-    onOpenGuide: () -> Unit,
+    onOpenPage: (WebPage) -> Unit,
     onOpenVideo: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AllSlides(active = slide, modifier = modifier) { item ->
+    AllSlides(slides = slides, active = slide, modifier = modifier) { item ->
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -140,7 +147,7 @@ internal fun HeroLinks(
                 iconRes = R.drawable.ic_book_open,
                 label = stringResource(R.string.hero_guide),
                 description = stringResource(item.guideDescription),
-                onClick = onOpenGuide,
+                onClick = { onOpenPage(item.guidePage) },
             )
             HeroLink(
                 iconRes = R.drawable.ic_circle_play,
@@ -219,6 +226,7 @@ private fun HeroPill(
 /** ドットと一時停止ボタン。見た目の間隔は、押せる範囲を 48dp にするため Web より広い。 */
 @Composable
 internal fun HeroIndicator(
+    slides: List<HeroSlide>,
     slide: HeroSlide,
     isPaused: Boolean,
     hasContainer: Boolean,
@@ -238,7 +246,7 @@ internal fun HeroIndicator(
             )
         }
         Row {
-            HeroSlide.entries.forEach { item ->
+            slides.forEach { item ->
                 val isActive = item == slide
                 val description = stringResource(item.showDescription)
                 Box(

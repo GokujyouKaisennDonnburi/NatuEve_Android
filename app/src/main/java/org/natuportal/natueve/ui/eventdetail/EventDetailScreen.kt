@@ -57,7 +57,6 @@ import org.natuportal.natueve.ui.theme.natuEveColors
 fun EventDetailRoute(
     eventId: String,
     onBack: () -> Unit,
-    onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EventDetailViewModel = koinViewModel { parametersOf(eventId) },
 ) {
@@ -72,7 +71,6 @@ fun EventDetailRoute(
         uiState = uiState,
         actions = actions,
         onBack = onBack,
-        onOpenComingSoon = onOpenComingSoon,
         modifier = modifier,
     )
 }
@@ -81,14 +79,12 @@ fun EventDetailRoute(
  * イベント詳細画面（Web の /event/[id] に当たる）。UiState を描き、操作を [actions] に伝えるだけ。
  *
  * @param onBack 「イベント一覧にもどる」を押した。
- * @param onOpenComingSoon まだ無い画面へのリンクを押した。
  */
 @Composable
 fun EventDetailScreen(
     uiState: EventDetailUiState,
     actions: EventDetailActions,
     onBack: () -> Unit,
-    onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val windowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
@@ -119,7 +115,6 @@ fun EventDetailScreen(
                     sideInsets = sideInsets,
                     bottomInsets = bottomInsets,
                     onBack = onBack,
-                    onOpenComingSoon = onOpenComingSoon,
                 )
 
                 else -> ScrollingColumn(insetsPadding = bottomInsets) {
@@ -139,7 +134,6 @@ private fun LoadedContent(
     sideInsets: PaddingValues,
     bottomInsets: PaddingValues,
     onBack: () -> Unit,
-    onOpenComingSoon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -152,14 +146,13 @@ private fun LoadedContent(
                 EventDetailTabRow(
                     selectedTab = selectedTab,
                     onTabSelect = actions::onTabSelect,
-                    onOpenFaq = onOpenComingSoon,
                     modifier = Modifier.padding(vertical = 24.dp),
                 )
                 when (selectedTab) {
                     EventDetailTab.DETAIL -> EventInfoPanel(
                         event = content.event,
                         isCompact = isCompact,
-                        onOpenHost = onOpenComingSoon,
+                        hostUrl = content.hostUrl,
                         onOpenUrl = openUrl,
                     )
 

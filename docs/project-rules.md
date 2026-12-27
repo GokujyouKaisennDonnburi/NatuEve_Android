@@ -59,7 +59,7 @@
 - `devRelease` は作れないようにする（手元の接続先のアプリを配らないため）
 - 接続先 URL は公開値なので、flavor ごとの設定に直接書いてよい。`dev` の接続先は `local.properties` で上書きでき、`http` は `dev` の `localhost` だけ許可する（`adb reverse` で PC につなぐ）
 
-| flavor | API | Web（申し込みで開く） | Supabase |
+| flavor | API | Web（申し込みや説明などで開く） | Supabase |
 |---|---|---|---|
 | dev | http://localhost:8085（既定） | http://localhost:3000（既定） | https://mxtjfurilkrewjdwslxl.supabase.co（既定。stg と同じ開発用 Auth） |
 | stg | https://natueve-api-stg.natuportal.org | https://natueve-web-stg.natuportal.org | https://mxtjfurilkrewjdwslxl.supabase.co |

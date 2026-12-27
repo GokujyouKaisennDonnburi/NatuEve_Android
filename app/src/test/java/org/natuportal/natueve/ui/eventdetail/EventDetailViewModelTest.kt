@@ -22,6 +22,7 @@ import org.natuportal.natueve.domain.event.EventDetailTab
 import org.natuportal.natueve.domain.event.EventDisplayStatus
 import org.natuportal.natueve.domain.event.EventFetchError
 import org.natuportal.natueve.domain.event.EventFetchException
+import org.natuportal.natueve.domain.event.EventHost
 import org.natuportal.natueve.domain.event.EventListQuery
 import org.natuportal.natueve.domain.event.EventPage
 import org.natuportal.natueve.domain.event.EventReport
@@ -98,6 +99,26 @@ class EventDetailViewModelTest {
         runCurrent()
         assertEquals(ApplyButtonState.FULL, full.loaded().applyButton)
         assertNull(full.loaded().applyUrl)
+    }
+
+    @Test
+    fun `主催者のページはIDがあるときだけ開ける`() = runTest(dispatcher) {
+        fun event(profileId: String) =
+            EVENT.copy(host = EventHost(profileId = profileId, displayName = null, avatarUrl = null))
+        repository.detail = { EventDetailResult.Found(event("p1")) }
+        val withId = createViewModel()
+        runCurrent()
+        assertEquals("https://web.example/users/p1", withId.loaded().hostUrl)
+
+        repository.detail = { EventDetailResult.Found(event("")) }
+        val withoutId = createViewModel()
+        runCurrent()
+        assertNull(withoutId.loaded().hostUrl)
+
+        repository.detail = { EventDetailResult.Found(EVENT.copy(host = null)) }
+        val withoutHost = createViewModel()
+        runCurrent()
+        assertNull(withoutHost.loaded().hostUrl)
     }
 
     @Test

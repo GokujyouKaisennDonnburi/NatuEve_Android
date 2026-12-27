@@ -7,11 +7,11 @@ class BackStackOperationsTest {
     private val list = "一覧"
     private val detail = "詳細"
     private val otherDetail = "別の詳細"
-    private val comingSoon = "Coming Soon"
+    private val upper = "詳細の上に開いた画面"
 
     @Test
     fun `連続2回の戻るで一覧が残る`() {
-        listOf(detail, comingSoon).forEach { top ->
+        listOf(detail, upper).forEach { top ->
             val backStack = mutableListOf(list, top)
 
             backStack.goBack()
@@ -36,7 +36,7 @@ class BackStackOperationsTest {
 
     @Test
     fun `戻るは1枚ずつ閉じる`() {
-        val backStack = mutableListOf(list, detail, comingSoon)
+        val backStack = mutableListOf(list, detail, upper)
 
         backStack.goBack()
         assertEquals(listOf(list, detail), backStack)
@@ -57,13 +57,13 @@ class BackStackOperationsTest {
 
     @Test
     fun `上にある画面以外からの操作は無視する`() {
-        val backStack = mutableListOf(list, detail, comingSoon)
+        val backStack = mutableListOf(list, detail, upper)
 
         backStack.openFrom(list, otherDetail)
-        backStack.openFrom(detail, comingSoon)
+        backStack.openFrom(detail, upper)
         backStack.goBackFrom(detail)
 
-        assertEquals(listOf(list, detail, comingSoon), backStack)
+        assertEquals(listOf(list, detail, upper), backStack)
     }
 
     @Test

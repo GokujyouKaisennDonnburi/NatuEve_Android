@@ -93,7 +93,7 @@ android {
             isDefault = true
             applicationIdSuffix = ".dev"
             buildConfigField("String", "API_BASE_URL", devApiBaseUrl.asBuildConfigString())
-            // 申し込みで開く Web のサイト
+            // 申し込みや説明などで開く Web のサイト
             buildConfigField("String", "WEB_BASE_URL", devWebBaseUrl.asBuildConfigString())
             buildConfigField("String", "SUPABASE_URL", devSupabaseUrl.asBuildConfigString())
             buildConfigField(
@@ -106,7 +106,7 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".stg"
             buildConfigField("String", "API_BASE_URL", "\"https://natueve-api-stg.natuportal.org\"")
-            // 申し込みで開く Web のサイト
+            // 申し込みや説明などで開く Web のサイト
             buildConfigField("String", "WEB_BASE_URL", "\"https://natueve-web-stg.natuportal.org\"")
             buildConfigField("String", "SUPABASE_URL", "\"https://mxtjfurilkrewjdwslxl.supabase.co\"")
             buildConfigField(
@@ -120,7 +120,7 @@ android {
             // 鍵が無いときは null で、prodRelease は未署名になる。prodDebug は debug の鍵が優先される
             signingConfig = signingConfigs.findByName("upload")
             buildConfigField("String", "API_BASE_URL", "\"https://natueve-api.natuportal.org\"")
-            // 申し込みで開く Web のサイト
+            // 申し込みや説明などで開く Web のサイト
             buildConfigField("String", "WEB_BASE_URL", "\"https://natueve-web.natuportal.org\"")
             buildConfigField("String", "SUPABASE_URL", "\"https://tpszowxdhvthxyqorvwr.supabase.co\"")
             buildConfigField(

@@ -256,7 +256,7 @@ private fun FlowTexts(
 private fun ApplyButton(state: ApplyButtonState, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.natuEveColors.detail.apply
     val text = state.text()
-    val description = if (state.isEnabled) stringResource(R.string.apply_opens_browser, text) else text
+    val description = if (state.isEnabled) stringResource(R.string.opens_browser, text) else text
     Button(
         onClick = onClick,
         enabled = state.isEnabled,

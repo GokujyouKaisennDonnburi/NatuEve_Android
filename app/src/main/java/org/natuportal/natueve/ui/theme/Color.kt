@@ -118,7 +118,6 @@ data class NatuEveColors(
     val noImageLogo: LabelColors,
     val backToSearch: LabelColors,
     val backToSearchShadow: Color,
-    val comingSoon: Color,
     val eventLabels: EventLabelColors = EventLabelColors(),
     val hero: HeroColors = HeroColors(),
     val detail: EventDetailColors,
@@ -165,7 +164,6 @@ data class EventDetailColors(
     val muted: Color,
     /** 見出しの緑がかった文字。 */
     val emphasis: Color,
-    val link: Color,
     val border: Color,
     val divider: Color,
     val headerBorder: Color,
@@ -225,7 +223,6 @@ internal val LightNatuEveColors = NatuEveColors(
     noImageLogo = LabelColors(Color.White, Color(0xFF131212), Color(0xFFC0DC92)),
     backToSearch = LabelColors(Color(0xFF4A661F), Color.White, Color.White),
     backToSearchShadow = Color(0x2E272E24),
-    comingSoon = Color(0xFF94A3B8),
     detail = EventDetailColors(
         title = Color(0xFF0F172B),
         body = Color(0xFF1D293D),
@@ -233,7 +230,6 @@ internal val LightNatuEveColors = NatuEveColors(
         subText = Color(0xFF45556C),
         muted = Color(0xFF62748E),
         emphasis = OnBrandGreen,
-        link = Color(0xFF3868A3),
         border = Color(0xFFE2E8F0),
         divider = Color(0xFFF1F5F9),
         headerBorder = Color(0xFFE3E8DF),
@@ -288,7 +284,6 @@ internal val DarkNatuEveColors = NatuEveColors(
     noImageLogo = LabelColors(Color(0xFFF1F4EE), Color(0xFF131212), Color(0xFF6B8A3A)),
     backToSearch = LabelColors(Color(0xFFA9D26C), OnBrandGreen, Color(0xFF141912)),
     backToSearchShadow = Color(0x66000000),
-    comingSoon = Color(0xFFA8B1A2),
     detail = EventDetailColors(
         title = Color(0xFFF1F4EE),
         body = Color(0xFFE3E8DF),
@@ -296,7 +291,6 @@ internal val DarkNatuEveColors = NatuEveColors(
         subText = Color(0xFFB9C3B2),
         muted = Color(0xFFA8B1A2),
         emphasis = Color(0xFFD5E8B4),
-        link = Color(0xFF9CC4F2),
         border = Color(0xFF3F4A3A),
         divider = Color(0xFF333C2F),
         headerBorder = Color(0xFF3F4A3A),

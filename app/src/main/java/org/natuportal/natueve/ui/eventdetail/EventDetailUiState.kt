@@ -35,6 +35,8 @@ sealed interface EventDetailContent {
         val applyButton: ApplyButtonState,
         /** 申し込みボタンで開く URL。押せないときは null。 */
         val applyUrl: String?,
+        /** 主催者のページの URL。主催者の ID が無いときは null で、リンクにしない。 */
+        val hostUrl: String?,
         val report: ReportUiState,
     ) : EventDetailContent
 }

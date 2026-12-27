@@ -30,7 +30,7 @@ private val appConfigModule = module {
 // 画面の ViewModel。理由は ADR-0010
 private val viewModelModule = module {
     single<TagNameNormalizer> { NfkcTagNameNormalizer }
-    viewModel { EventListViewModel(get(), get()) }
+    viewModel { EventListViewModel(BuildConfig.WEB_BASE_URL, get(), get()) }
     viewModel { params ->
         EventDetailViewModel(
             eventId = params.get(),

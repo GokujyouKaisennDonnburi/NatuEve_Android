@@ -18,9 +18,30 @@ fun resolveSafeWebUrl(value: String?): String? {
     return scheme.lowercase() + url.removePrefix(scheme).replace(" ", "%20")
 }
 
+/** アプリから開く、決まった場所にある Web のページ。 */
+enum class WebPage(internal val path: String) {
+    /** 参加者向けの説明。 */
+    ABOUT("about"),
+
+    /** 主催者向けの説明。 */
+    FOR_ORGANIZERS("for-organizers"),
+
+    /** イベントの投稿。 */
+    EVENT_POST("event-post"),
+
+    PRIVACY_POLICY("privacy"),
+}
+
+/** Web の決まったページの URL。 */
+fun webPageUrl(webBaseUrl: String, page: WebPage): String = "${webBaseUrl.trimEnd('/')}/${page.path}"
+
 /** Web のイベント詳細ページの URL。 */
 fun webEventPageUrl(webBaseUrl: String, eventId: String): String =
     "${webBaseUrl.trimEnd('/')}/event/${encodePathSegment(eventId)}"
+
+/** Web の利用者（主催者）のページの URL。ID が無ければ、開く先が無いので null。 */
+fun webUserPageUrl(webBaseUrl: String, profileId: String?): String? =
+    profileId?.takeIf { it.isNotBlank() }?.let { "${webBaseUrl.trimEnd('/')}/users/${encodePathSegment(it)}" }
 
 private val URL_UNRESERVED = (('a'..'z') + ('A'..'Z') + ('0'..'9') + "-_.~".toList()).toSet()
 

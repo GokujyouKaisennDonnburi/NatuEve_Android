@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -25,7 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +41,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -62,7 +59,6 @@ import org.natuportal.natueve.ui.theme.natuEveColors
 internal fun EventDetailTabRow(
     selectedTab: EventDetailTab,
     onTabSelect: (EventDetailTab) -> Unit,
-    onOpenFaq: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -71,7 +67,7 @@ internal fun EventDetailTabRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EventDetailTabs(selectedTab = selectedTab, onTabSelect = onTabSelect, modifier = Modifier.weight(1f))
-        ActivityReportHelp(onOpenFaq = onOpenFaq)
+        ActivityReportHelp()
     }
 }
 
@@ -144,7 +140,7 @@ private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit, mo
 
 /** ？ボタンと、押すと開く「活動レポートとは」の吹き出し。外側を押すか「戻る」で閉じる。 */
 @Composable
-private fun ActivityReportHelp(onOpenFaq: () -> Unit, modifier: Modifier = Modifier) {
+private fun ActivityReportHelp(modifier: Modifier = Modifier) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Box(modifier = modifier) {
         IconButton(onClick = { isOpen = true }, modifier = Modifier.size(48.dp)) {
@@ -165,19 +161,14 @@ private fun ActivityReportHelp(onOpenFaq: () -> Unit, modifier: Modifier = Modif
                 onDismissRequest = { isOpen = false },
                 properties = PopupProperties(focusable = true),
             ) {
-                HelpBubble(
-                    onOpenFaq = {
-                        isOpen = false
-                        onOpenFaq()
-                    },
-                )
+                HelpBubble()
             }
         }
     }
 }
 
 @Composable
-private fun HelpBubble(onOpenFaq: () -> Unit, modifier: Modifier = Modifier) {
+private fun HelpBubble(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.natuEveColors.detail
     val title = stringResource(R.string.report_help_title)
     Surface(
@@ -194,7 +185,7 @@ private fun HelpBubble(onOpenFaq: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier
                 // 横向きや大きい文字で画面に収まらないときに読めるようにする
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp),
+                .padding(16.dp),
         ) {
             Text(
                 text = title,
@@ -208,14 +199,6 @@ private fun HelpBubble(onOpenFaq: () -> Unit, modifier: Modifier = Modifier) {
                 color = colors.label,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            TextButton(onClick = onOpenFaq, contentPadding = PaddingValues(0.dp)) {
-                Text(
-                    text = stringResource(R.string.report_help_faq),
-                    style = NatuEveTextStyles.detailHelpLink,
-                    color = colors.link,
-                    textDecoration = TextDecoration.Underline,
-                )
-            }
         }
     }
 }
