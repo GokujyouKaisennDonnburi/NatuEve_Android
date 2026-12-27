@@ -29,6 +29,7 @@
     <string name="event_list_end">すべてのイベントを表示しました</string>
     <string name="event_list_error_server">イベント一覧の取得に失敗しました。</string>
 
+    <string name="event_list_privacy_policy">プライバシーポリシー</string>
     <string name="event_list_back_to_search">検索に戻る</string>
 
     <!-- ヘッダー -->

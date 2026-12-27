@@ -52,6 +52,8 @@ internal object NatuEveTextStyles {
     val backToSearch = webTextStyle(size = 15.sp, lineHeight = 22.sp, weight = FontWeight.Bold)
     val backToSearchWide = webTextStyle(size = 16.sp, lineHeight = 24.sp, weight = FontWeight.Bold)
 
+    val listFooterLink = webTextStyle(size = 12.sp, lineHeight = 16.sp, weight = FontWeight.Medium)
+
     val detailBackLink = webTextStyle(size = 14.sp, lineHeight = 20.sp)
     val detailTitle = phraseTextStyle(size = 24.sp, lineHeight = 32.sp, weight = FontWeight.ExtraBold)
     val detailTag = phraseTextStyle(size = 13.sp, lineHeight = 16.25.sp)

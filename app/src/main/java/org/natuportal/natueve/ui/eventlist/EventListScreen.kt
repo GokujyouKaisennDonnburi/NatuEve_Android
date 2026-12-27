@@ -186,6 +186,10 @@ private fun EventGrid(
                 ListHeading(uiState = uiState, layout = layout)
             }
             eventListContent(uiState = uiState, actions = actions, layout = layout, onOpenEvent = onOpenEvent)
+            // 読み込み中・エラー・0 件でも押せるよう、一覧の中身によらず最後に置く
+            fullWidthItem(key = "privacy") {
+                PrivacyPolicyLink(onClick = { openPage(WebPage.PRIVACY_POLICY) })
+            }
         }
     }
 }
@@ -299,8 +303,8 @@ private fun LoadMoreEffect(
     }
 }
 
-// 最後から何件目が見えたら続きを読み込むか
-private const val LOAD_MORE_THRESHOLD = 4
+// 最後から何項目めが見えたら続きを読み込むか（一番下のプライバシーポリシーのリンクも数える）
+private const val LOAD_MORE_THRESHOLD = 5
 
 // 見出しの項目の位置（0 はヒーローと検索の行）
 private const val HEADING_INDEX = 1
